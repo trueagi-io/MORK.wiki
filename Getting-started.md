@@ -1,7 +1,5 @@
 # How to get started with MORK
 
-The main branch has to be utilized to work with variables properly.
-
 First get Rust:
 
 `curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh`
@@ -32,3 +30,4 @@ and compile again with
 then run with
 `../target/release/mork`
 
+Notes: Currently the main branch has to be utilized to work with variables properly.
