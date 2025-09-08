@@ -23,11 +23,17 @@ RUSTFLAGS="-C target-cpu=native" cargo build --release
 ```
 
 Now add your code to `kernel/src/main.rs:` `fn main() {`
-and compile again with
+and compile again from the kernel folder with
 
 `RUSTFLAGS="-C target-cpu=native" cargo build --release`
 
 then run with
+
 `../target/release/mork`
+
+or for convenience build&run combined:
+
+`RUSTFLAGS="-C target-cpu=native" cargo build --release && ../target/release/mork`
+
 
 Notes: Currently the main branch has to be utilized to work with variables properly.
