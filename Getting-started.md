@@ -22,7 +22,7 @@ cd MORK/kernel
 RUSTFLAGS="-C target-cpu=native" cargo build --release
 ```
 
-Now add your code to `fn main() {`
+Now add your code to `kernel/src/main.rs:` `fn main() {`
 and compile again with
 
 `RUSTFLAGS="-C target-cpu=native" cargo build --release`
