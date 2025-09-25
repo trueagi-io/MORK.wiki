@@ -28,3 +28,11 @@ Among possibly other usages `LOCATION_OF_COMPUTATION` is used to determining the
 2. If both are expressions, then the lower arity expression has higher priority. For instance `(exec (a b) ...)` is selected over `(exec (d e f) ...)`.
 3. If both are symbol, then shorter symbol has higher priority. For instance `(exec z ...)` will be selected over `(exec ab ...)`.
 4. If both are symbols of equal size, then symbol coming earlier in lexicographic order has higher priority. For instance `(exec abc ...)` will be selected over `(exec abz ...)`.
+
+### Backend (where the MM2 code lives)
+
+This is rust, but it's the canonical source with respect to understanding behavior
+
+1. Inside the file https://github.com/trueagi-io/MORK/blob/main/kernel/src/main.rs and function (fn) with mm2 in the name is relevant
+
+2. Also, there's one other file with 2 relevant functions. As of 2025.09.25, they are located just below https://github.com/trueagi-io/MORK/blob/728e83e3d396ed409be0124167034b43652d68e6/kernel/src/space.rs#L1306 extending to line 1357 -- in case modifications are made to shift those line numbers, the 2 functions are: `pub fn interpret(&mut self, rt: Expr)` and `pub fn metta_calculus(&mut self, steps: usize) -> usize`
