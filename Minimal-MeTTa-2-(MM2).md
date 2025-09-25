@@ -1,1 +1,21 @@
 ## Operational Semantics
+
+Computation within MM2 takes place via the `exec` construct that has the following structure
+
+```scheme
+(exec LOCATION_OF_COMPUTATION PATTERNS [GROUNDS] TEMPLATES)
+```
+
+- `LOCATION_OF_COMPUTATION` can be currently understood as a priority (see further details below).
+- `PATTERNS` is a comma separated collection of patterns that must be matched.
+- `GROUNDS` is an optional argument where further calculated and filtering can be inserted.
+- `TEMPLATES` is a comma separated collection of rewriting templates that will be written to the global space.
+
+### Priority Ranking of Location of Computation Argument
+
+As of now, I only understand the `LOCATION_OF_COMPUTATION` argument as determining the priority of selecting `exec`, but I am also aware that they are potential other usages like controlling parallelism and surely more.  Anyhow, an empirical search seems to indicate that priority is set according to the following rules:
+
+1. Expression has higher priority than symbol. For instance `(exec a ...)` is selected over `(exec (d e f) ...)`.
+2. If both are expressions, then the lower arity expression has higher priority. For instance `(exec (a b) ...)` is selected over `(exec (d e f) ...)`.
+3. If both are symbol, then shorter symbol has higher priority. For instance `(exec z ...)` will be selected over `(exec ab ...)`.
+4. If both are symbols of equal size, then symbol coming earlier in lexicographic order has higher priority. For instance `(exec abc ...)` will be selected over `(exec abz ...)`.
