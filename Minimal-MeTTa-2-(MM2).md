@@ -33,6 +33,6 @@ Among possibly other usages `LOCATION_OF_COMPUTATION` is used to determining the
 
 This is rust, but it's the canonical source with respect to understanding behavior:
 
-1. Inside the file https://github.com/trueagi-io/MORK/blob/main/kernel/src/main.rs any function (fn) with mm2 in the name is relevant.
+1. Inside the file https://github.com/trueagi-io/MORK/blob/main/kernel/src/main.rs any constructor (const) or function (fn) with mm2 in the name is relevant. There are also a number of comments containing the string `MM2` which could possibly be helpful.
 
 2. Also, there's one other file with 2 relevant functions. As of 2025.09.25, they are located just below https://github.com/trueagi-io/MORK/blob/728e83e3d396ed409be0124167034b43652d68e6/kernel/src/space.rs#L1306 extending to line 1357 -- in case modifications are made to shift those line numbers, the 2 functions are: `pub fn interpret(&mut self, rt: Expr)` and `pub fn metta_calculus(&mut self, steps: usize) -> usize`.
