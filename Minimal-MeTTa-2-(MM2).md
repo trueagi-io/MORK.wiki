@@ -11,6 +11,13 @@ Computation within MM2 takes place via the `exec` construct that has the followi
 - `GROUNDS` is an optional argument where further calculated and filtering can be inserted.
 - `TEMPLATES` is a comma separated collection of rewriting templates that will be written to the global space.
 
+It looks like the computational loop works as follows: 
+1. at each step selects the `exec` instruction with the highest priority,
+2. pattern matches the conjunction of patterns in `PATTERNS`,
+3. optionally operates groundings to filter out matches and binding additional variables,
+4. write the content of the templates to the global space,
+5. consume the `exec` instruction.
+
 ### Priority Ranking of Location of Computation Argument
 
 As of now, I only understand the `LOCATION_OF_COMPUTATION` argument as determining the priority of selecting `exec`, but I am also aware that they are potential other usages like controlling parallelism and surely more.  Anyhow, an empirical search seems to indicate that priority is set according to the following rules:
