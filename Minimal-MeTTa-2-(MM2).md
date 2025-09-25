@@ -12,11 +12,13 @@ Computation within MM2 takes place via the `exec` construct that has the followi
 - `TEMPLATES` is a comma separated collection of rewriting templates that will be written to the global space.
 
 It looks like the computational loop works as follows: 
-1. at each step selects the `exec` instruction with the highest priority,
-2. pattern matches the conjunction of patterns in `PATTERNS`,
-3. optionally operates groundings to filter out matches and binding additional variables,
+1. at each step select the `exec` instruction with the highest priority,
+2. pattern match the conjunction of patterns in `PATTERNS`,
+3. optionally operate groundings to filter out matches and binding additional variables,
 4. write the content of the templates to the global space,
-5. consume the `exec` instruction.
+5. consume the `exec` instruction (remove it from the global space).
+
+Note that the `exec` instruction is consumed no matter what, regardless of whether any pattern matched.
 
 ### Priority Ranking of Location of Computation Argument
 
