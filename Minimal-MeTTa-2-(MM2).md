@@ -8,7 +8,7 @@ Computation within MM2 takes place via the `exec` construct that has the followi
 
 - `LOCATION_OF_COMPUTATION` can be currently understood as a priority (see further details below).
 - `PATTERNS` is a comma separated collection of patterns that must be matched.
-- `GROUNDS` is an optional argument where further calculation and filtering can be inserted.
+- `GROUNDS` is an optional argument where further calculation and filtering can happen.
 - `TEMPLATES` is a comma separated collection of rewriting templates that will be written to the global space.
 
 It looks like the computational loop works as follows: 
