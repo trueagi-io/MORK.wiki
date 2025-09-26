@@ -6,7 +6,9 @@ This wiki is a living document and at any time may not be the authoritative sour
 
 ##### There are three assumptions to avoid abuse:
 a) max expression size 64 to avoid slow LISP-style processing
+
 b) max symbol size 64 to avoid slow string indexing
+
 c) max variable mentions 64 to avoid large unification problems (instead of the more idiomatic many smaller ones)
 
 ---
