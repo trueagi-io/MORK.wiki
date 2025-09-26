@@ -24,10 +24,11 @@ Note that the `exec` instruction is consumed no matter what, regardless of wheth
 
 Among possibly other usages `LOCATION_OF_COMPUTATION` is used to determining the priority of selecting `exec` among a multitude.  An empirical search seems to indicate that priority is set according to the following rules:
 
-1. Expression has higher priority than symbol. For instance `(exec (d e f) ...)` is selected over `(exec a ...)`.
-2. If both are expressions, then the lower arity expression has higher priority. For instance `(exec (a b) ...)` is selected over `(exec (d e f) ...)`.
-3. If both are symbol, then shorter symbol has higher priority. For instance `(exec z ...)` will be selected over `(exec ab ...)`.
-4. If both are symbols of equal size, then symbol coming earlier in lexicographic order has higher priority. For instance `(exec abc ...)` will be selected over `(exec abz ...)`.
+- Expression has higher priority than symbol. For instance `(exec (d e f) ...)` is selected over `(exec a ...)`.
+- If both are expressions, then the lower arity expression has higher priority. For instance `(exec (a b) ...)` is selected over `(exec (d e f) ...)`.
+- If both are symbol, then shorter symbol has higher priority. For instance `(exec z ...)` will be selected over `(exec ab ...)`.
+- If both are symbols of equal size, then symbol coming earlier in lexicographic order has higher priority. For instance `(exec abc ...)` will be selected over `(exec abz ...)`.
+- Individual characters are ordered according to [ASCII codes](https://www.ascii-code.com/).  For instance `(exec 1 ...)` is selected over `(exec A ...)` which is selected over `(exec a ...)`.
 
 ### Backend (where the MM2 code lives)
 
