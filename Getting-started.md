@@ -35,5 +35,15 @@ or for convenience build&run combined:
 
 `RUSTFLAGS="-C target-cpu=native" cargo build --release && ../target/release/mork`
 
+---
+
+It is possible to run dedicated files by `mork run <file>`.
+
+It is possible to run the benchmarks or tests instead with `mork bench all` and `mork test`.
+
+Those above two are options use the mork binary produced from building the kernel, usually located at MORK/target/release.
+
+---
 
 Notes: Currently the main branch has to be utilized to work with variables properly.
+
