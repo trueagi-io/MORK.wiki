@@ -29,6 +29,7 @@ Among possibly other usages `LOCATION_OF_COMPUTATION` is used to determining the
 - If both are symbol, then shorter symbol has higher priority. For instance `(exec z ...)` will be selected over `(exec ab ...)`.
 - If both are symbols of equal size, then symbol coming earlier in lexicographic order has higher priority. For instance `(exec abc ...)` will be selected over `(exec abz ...)`.
 - Individual characters are ordered according to [ASCII codes](https://www.ascii-code.com/).  For instance `(exec 1 ...)` is selected over `(exec A ...)` which is selected over `(exec a ...)`.
+- If all priorities are equal, then MM2 will pick up one of them according to some arbitrary (but not random) order determined by the content of `exec` instructions.
 
 ### Backend (where the MM2 code lives)
 
