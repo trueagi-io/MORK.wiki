@@ -12,8 +12,8 @@ Fetches a file from the web or local machine , parses it, and loads the data int
 
 | Name       | Type   | Required | Description                                                  |
 |------------|--------|----------|--------------------------------------------------------------|
-| `pattern`  | String   | Yes      | The pattern to specify the expression to import. from the data. (See [mm2 operational sematics](./Minimal-MeTTa-2-(MM2).md) for more)  |
-| `template` | String | Yes      | The template to specify the form of the expressions in the space. (See [mm2 operational sematics](./Minimal-MeTTa-2-(MM2).md) for more)  |
+| `pattern`  | String   | Yes      | The pattern to specify the expression to import. from the data. (See [mm2 operational sematics](Minimal-MeTTa-2-(MM2)) for more)  |
+| `template` | String | Yes      | The template to specify the form of the expressions in the space. (See [mm2 operational sematics](Minimal-MeTTa-2-(MM2)) for more)  |
 
 **Properties:**
 
