@@ -3,12 +3,6 @@
 Documenting how to use MORK after [one has gotten it up and running](Getting-started).
 
 ### Commands
-
-# MORK usage
-
-Documenting how to use MORK after [one has gotten it up and running](Getting-started).
-
-### Commands
 MORK has mm2 at its core and there are commands to execute different actions that use mm2 to do specific tasks. The following commands are exposed through an HTTP server and will make use of mm2 in some way or form. For the sake of adhering to the MORK interface conventions we will use **Arguments** as HTTP url paths put in the same sequence provided below. **Properties** are HTTP query parameters, sequence doesn't matter.
 
 #### `import`
