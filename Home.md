@@ -11,6 +11,3 @@ b) max symbol size 64 to avoid slow string indexing
 
 c) max variable mentions 64 to avoid large unification problems (instead of the more idiomatic many smaller ones)
 
----
-
-Additional good information from Zar (outside of this specific environment) can also be found at https://github.com/zariuq/MORK/wiki/MM2-Lessons .
