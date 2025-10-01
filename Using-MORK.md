@@ -62,7 +62,7 @@ Explore a limited number of paths below a focus position within an expression's 
 
 #### `transform`
 
-Executes a multi-pattern, multi-template transformation. The patterns and templates are provided in the POST body of the request as a single S-Expression.  (See [mm2 operational sematics](./Minimal-MeTTa-2-(MM2).md) for more).
+Executes a multi-pattern, multi-template transformation. The patterns and templates are provided in the POST body of the request as a single S-Expression.  (See [mm2 operational sematics](Minimal-MeTTa-2-(MM2).md) for more).
 
 **POST Body Format:**
 
