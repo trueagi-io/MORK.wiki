@@ -4,6 +4,23 @@ This wiki is a living document and at any time may not be the authoritative sour
 
 *"Software without documentation is only ruin of the soul"* inspired by François Rabelais.
 
+
+#Overview 
+
+The mechanisms available in MORK, MM2, and PathMap exist in large part to enable extreme efficiency at scale. Using these tools properly will involve writing code in ways that are not likely similar to the ways in which most people have traditionally programmed in other languages.
+
+Currently (MORK)[https://github.com/trueagi-io/MORK], MM2 and (PathMap)[https://github.com/Adam-Vandervorst/PathMap] are implemented in the rust programming language. Rust is a system programming language with strong functional influences.
+
+Functions available in MORK or MM2 which are written directly in rust are referred to as grounded functions. Convention is to name any grounded function using all capital letters.
+
+## Information about numerical computations in these environments
+
+The classical floating point operations, which are common to most current and past popular programming languages are almost completely unnecessary for machine learning.
+
+Modern representation like 8+8 bfp are almost perfect for MORK
+
+For precise computations, it is possible to just use the existing infrastructure, because there is very little likelihood one would need space-wide ops over precise computations.
+
 ##### There are three assumptions to avoid abuse:
 a) max expression size 64 to avoid slow LISP-style processing
 
