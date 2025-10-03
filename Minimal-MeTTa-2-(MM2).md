@@ -56,6 +56,8 @@ let mut q_proof = Vec::new();
     );
 ```
 
+Output: `(ev (: (⟨=⟩ ⟨t⟩ ⟨t⟩) ⟨|-⟩) (⟨mp⟩ (⟨a2⟩ ⟨t⟩) (⟨mp⟩ (⟨a2⟩ ⟨t⟩) (⟨a1⟩ (⟨tpl⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩ ⟨t⟩))))`
+
 ### Function Application
 
 There is no built-in function application, so it needs to be implemented via pattern matching.
