@@ -9,7 +9,7 @@ This wiki is a living document and at any time may not be the authoritative sour
 
 The mechanisms available in MORK, MM2, and PathMap exist in large part to enable extreme efficiency at scale. Using these tools properly will involve writing code in ways that are not likely similar to the ways in which most people have traditionally programmed in other languages.
 
-Currently (MORK)[https://github.com/trueagi-io/MORK], MM2 and (PathMap)[https://github.com/Adam-Vandervorst/PathMap] are implemented in the rust programming language. Rust is a system programming language with strong functional influences.
+Currently [MORK](https://github.com/trueagi-io/MORK), MM2 and (PathMap)[https://github.com/Adam-Vandervorst/PathMap] are implemented in the rust programming language. Rust is a system programming language with strong functional influences.
 
 Functions available in MORK or MM2 which are written directly in rust are referred to as grounded functions. Convention is to name any grounded function using all capital letters.
 
