@@ -31,6 +31,52 @@ Among possibly other usages `LOCATION_OF_COMPUTATION` is used to determining the
 - Individual characters are ordered according to [ASCII codes](https://www.ascii-code.com/).  For instance `(exec 1 ...)` is selected over `(exec A ...)` which is selected over `(exec a ...)`.
 - If all priorities are equal, then MM2 will pick up one of them according to some arbitrary (but not random) order determined by the content of `exec` instructions.
 
+### Syntax Basics
+
+1. Comments are denoted by ; as in [MeTTA HE](https://github.com/trueagi-io/hyperon-experimental).
+
+### Querying Spaces from Rust
+
+A _Space_ in Rust can be queried with the _dump_sexpr(pattern, template, output)_ and _dump_all_sexpr(output)_ functions.
+
+The [N] notation in queries specifies traversal depth in the tree structure.
+
+For example, the following code will query Space _s_ for the proof to the statement that "|- t = t". The instruction is that _ev_, _:_, and _⟨=⟩_ all have three arguments (including themselves) if there is a proof to extract with $ and ev has two arguments if there is no proof.  The variables are extracted by De Bruijn indexes denoting their order of appearance.
+
+```rust
+let mut q_proof = Vec::new();
+    s.dump_sexpr(
+        expr!(s, "[3] ev [3] : [3] ⟨=⟩ ⟨t⟩ ⟨t⟩ ⟨|-⟩ $"),
+        if with_proof {
+            expr!(s, "[3] ev [3] : [3] ⟨=⟩ ⟨t⟩ ⟨t⟩ ⟨|-⟩ _1")
+        } else {
+            expr!(s, "[2] ev [3] : [3] ⟨=⟩ ⟨t⟩ ⟨t⟩ ⟨|-⟩")
+        },
+        &mut q_proof
+    );
+```
+
+### Function Application
+
+There is no built-in function application, so it needs to be implemented via pattern matching.
+
+Input MM2:
+- `(kb (: ⟨a2⟩ (-> (: $a ⟨term⟩) (: (⟨=⟩ (⟨+⟩ $a ⟨0⟩) $a) ⟨|-⟩))))`
+- `(kb (: ⟨t⟩ ⟨term⟩))`
+
+Whereas the following works:
+```lisp
+(exec (4 app1)
+  (, (ev (: $name (-> $a $b)))
+     (ev $a))
+  (, (ev $b)
+     (applied ($name $a) to get $b)))
+```
+
+Result:
+- `(ev (: (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) ⟨|-⟩))`
+- `(applied (⟨a2⟩ (: ⟨t⟩ ⟨term⟩)) to get (: (⟨=⟩ (⟨+⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩) ⟨|-⟩))`
+
 ### Backend (where the MM2 code lives)
 
 This is rust, but it's the canonical source with respect to understanding behavior:
