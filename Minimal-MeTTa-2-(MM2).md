@@ -45,15 +45,15 @@ For example, the following code will query Space _s_ for the proof to the statem
 
 ```rust
 let mut q_proof = Vec::new();
-    s.dump_sexpr(
-        expr!(s, "[3] ev [3] : [3] ⟨=⟩ ⟨t⟩ ⟨t⟩ ⟨|-⟩ $"),
-        if with_proof {
-            expr!(s, "[3] ev [3] : [3] ⟨=⟩ ⟨t⟩ ⟨t⟩ ⟨|-⟩ _1")
-        } else {
-            expr!(s, "[2] ev [3] : [3] ⟨=⟩ ⟨t⟩ ⟨t⟩ ⟨|-⟩")
-        },
-        &mut q_proof
-    );
+s.dump_sexpr(
+    expr!(s, "[3] ev [3] : [3] ⟨=⟩ ⟨t⟩ ⟨t⟩ ⟨|-⟩ $"),
+    if with_proof {
+        expr!(s, "[3] ev [3] : [3] ⟨=⟩ ⟨t⟩ ⟨t⟩ ⟨|-⟩ _1")
+    } else {
+        expr!(s, "[2] ev [3] : [3] ⟨=⟩ ⟨t⟩ ⟨t⟩ ⟨|-⟩")
+    },
+    &mut q_proof
+);
 ```
 
 Output: `(ev (: (⟨=⟩ ⟨t⟩ ⟨t⟩) ⟨|-⟩) (⟨mp⟩ (⟨a2⟩ ⟨t⟩) (⟨mp⟩ (⟨a2⟩ ⟨t⟩) (⟨a1⟩ (⟨tpl⟩ ⟨t⟩ ⟨0⟩) ⟨t⟩ ⟨t⟩))))`
