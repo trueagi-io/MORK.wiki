@@ -28,3 +28,12 @@ b) max symbol size 64 to avoid slow string indexing
 
 c) max variable mentions 64 to avoid large unification problems (instead of the more idiomatic many smaller ones)
 
+## instead of writing rust code...
+
+It is possible to write the state of a specific space to disk. Then to read back the space from disk. Several advantages with this solution are:
+
+a) if the space is too large to fit in memory, the loading from disk will allow access to occur as needed
+
+b) since the act files are very compact (so the storage is extremely efficient), this is a convenient way to share files when bandwidth is in short supply between users
+
+examples will follow shortly
