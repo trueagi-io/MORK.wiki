@@ -22,7 +22,7 @@ Note that the `exec` instruction is consumed no matter what, regardless of wheth
 
 ### Priority Ranking of Location of Computation Argument
 
-Among possibly other usages `LOCATION_OF_COMPUTATION` is used to determining the priority of selecting `exec` among a multitude.  An empirical search seems to indicate that priority is set according to the following rules:
+Among possibly other usages `LOCATION_OF_COMPUTATION` is used to determining the priority of selecting `exec` among a multitude.  An empirical search seems to indicate that priority is set according to the following rules, form an expression-preferring [shortlex](https://en.wikipedia.org/wiki/Shortlex_order)-like ordering:
 
 - Expression has higher priority than symbol. For instance `(exec (d e f) ...)` is selected over `(exec a ...)`.
 - If both are expressions, then the lower arity expression has higher priority. For instance `(exec (a b) ...)` is selected over `(exec (d e f) ...)`.
