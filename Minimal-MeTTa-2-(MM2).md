@@ -3,20 +3,18 @@
 Computation within MM2 takes place via the `exec` construct that has the following structure
 
 ```scheme
-(exec LOCATION_OF_COMPUTATION PATTERNS [GROUNDS] TEMPLATES)
+(exec LOCATION_OF_COMPUTATION PATTERNS TEMPLATES)
 ```
 
 - `LOCATION_OF_COMPUTATION` can be currently understood as a priority (see further details below).
 - `PATTERNS` is a comma separated collection of patterns that must be matched.
-- `GROUNDS` is an optional argument where further calculation and filtering can happen.
 - `TEMPLATES` is a comma separated collection of rewriting templates that will be written to the global space.
 
 It looks like the computational loop works as follows: 
 1. At each step select the `exec` instruction with the highest priority.
 2. Pattern match the conjunction of patterns in `PATTERNS`.
-3. Optionally operate groundings to filter out matches and binding additional variables.
-4. Write the content of the templates to the global space.
-5. Consume the `exec` instruction (remove it from the global space).
+3. Write the content of the templates to the global space.
+4. Consume the `exec` instruction (remove it from the global space).
 
 Note that the `exec` instruction is consumed no matter what, regardless of whether any pattern matched.
 
