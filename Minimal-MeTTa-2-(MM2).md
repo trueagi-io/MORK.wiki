@@ -84,3 +84,17 @@ This is rust, but it's the canonical source with respect to understanding behavi
 1. Inside the file https://github.com/trueagi-io/MORK/blob/main/kernel/src/main.rs any constructor (const) or function (fn) with mm2 in the name is relevant. There are also a number of comments containing the string `MM2` which could possibly be helpful.
 
 2. Also, there's one other file with 2 relevant functions. As of 2025.09.25, they are located just below https://github.com/trueagi-io/MORK/blob/728e83e3d396ed409be0124167034b43652d68e6/kernel/src/space.rs#L1306 extending to line 1357 -- in case modifications are made to shift those line numbers, the 2 functions are: `pub fn interpret(&mut self, rt: Expr)` and `pub fn metta_calculus(&mut self, steps: usize) -> usize`.
+
+### Mappings into MeTTa
+There's only one statement (with 4 variations)
+`(exec <loc> (, <patterns>) (, <templates>))`
+which maps to
+`(match &<loc>  (, <patterns>) (superpose (add-atom &self <templates>) ))` in MeTTa
+
+For one of the variations (sinks)
+`(exec <loc> (, <patterns>) (O (+ <pos>) (- <neg>) <others>))`
+is the same as 
+```
+(match &<loc>  (, <patterns>) (add-atom &self <pos>))
+(match &<loc>  (, <patterns>) (remove-atom &self <neg>))
+```
