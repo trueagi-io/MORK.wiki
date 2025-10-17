@@ -17,7 +17,7 @@ For structures: `(Foo.(Bar | Baz)).(A.(1 | 2))` equals `Foo.(Bar.A.(1 | 2) | Baz
 `{p.e | p∈x and e∈y}`
 
 ### Union
-`x | y`
+`x | y` (also `x \/ y`)
 
 **Example**
 A space containing a, b, and c is constructed via `a | b | c`
@@ -26,7 +26,7 @@ A space containing a, b, and c is constructed via `a | b | c`
 `{e | e∈x or e∈y}`
 
 ### Intersection
-`x & y`
+`x & y` (also `x /\ y`)
 
 **Example**
 When `x = a | b | c; y = a | c | e` then the result contains a and c
@@ -72,8 +72,8 @@ When `s = Foo.(Bar.(1 | 2 | 3) | Baz.(A | B | C))`
 **Formula**
 `{e dropPrefix p | e∈s e hasPrefix p}`
 
-### Drophead
-`drophead s`
+### TailsUnion
+`\/(s)` (also `DropHead(y)`)
 
 **Example**
 When `s = Foo.(Bar.(1 | 2 | 3) | Baz.(A | B | C)) | Cuz.(A | B)` then result is
@@ -81,6 +81,16 @@ When `s = Foo.(Bar.(1 | 2 | 3) | Baz.(A | B | C)) | Cuz.(A | B)` then result is
 
 **Formula**
 `{e dropPrefix | e∈s}`
+
+### TailsIntersection
+`/\(s)`
+
+**Example**
+When `s = x.(1 | 2 | 3) | y.(1 | 2) | z.(2 | 4 | 6 | 8)` then result is
+     `2`
+
+**Formula**
+`{e dropPrefix | e∈s and forall eh'∈{e' head | e'∈s} . e∈s(eh') }`
 
 ### Subsumption
 `^ s`
