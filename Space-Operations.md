@@ -95,11 +95,17 @@ When `s = x.(1 | 2 | 3) | y.(1 | 2) | z.(2 | 4 | 6 | 8)` then result is
 ### Subsumption
 `^ s`
 
+**Example**
+^(Foo.Bar | Foo) = {Foo}
+
 **Formula**
 `{e | e∈s and no e'∈s such that e' > e}`
 
 ### Instantiation
 `v s`
+
+**Example**
+v(Foo.Bar | Foo) = {Foo.Bar}
 
 **Formula**
 `{e | e∈s and no e'∈s such that e' < e}`
