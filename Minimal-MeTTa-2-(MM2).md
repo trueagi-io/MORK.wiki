@@ -98,3 +98,28 @@ is the same as
 (match &<loc>  (, <patterns>) (add-atom &self <pos>))
 (match &<loc>  (, <patterns>) (remove-atom &self <neg>))
 ```
+
+### Improving runtime
+Order your conjunctives to minimize iteration.
+```
+; bad: 
+(exec <loc> (, (mul $x $y) (input $x)) (, (output $y)))
+; good
+(exec <loc> (, (input $x) (mul $x $y)) (, (output $y)))
+
+; bad (runtime |A $|^2 * |A _ $|^2 * |parity <i> $| ):
+((phase $p)  (, (A $i $e) (A $si $se) (parity $i $p) (succ $i $si) (lt $se $e))
+             (O (- (A $i $e)) (- (A $si $se)) (+ (A $i $se)) (+ (A $si $e))))
+; good (runtime |parity $| * |parity <i> $| * |succ <i> $| * |A <i> $| * |A <si> $| ):
+((phase $p)  (, (parity $i $p) (succ $i $si) (A $i $e) (A $si $se) (lt $se $e))
+             (O (- (A $i $e)) (- (A $si $se)) (+ (A $i $se)) (+ (A $si $e))))
+```
+
+Split up disjoint operations in your conjunctive.
+```
+; bad:
+(exec <loc> (, (Bar ($i $x)) (Baz ($j $y))) (, (Foo ($i $x)) (Foo ($j $y))))
+; good:
+(exec <loc_1> (, (Bar ($i $x))) (, (Foo ($i $x))))
+(exec <loc_1> (, (Baz ($j $y))) (, (Foo ($j $y))))
+```
