@@ -5,7 +5,7 @@ This wiki is a living document and at any time may not be the authoritative sour
 *"Software without documentation is only ruin of the soul"* inspired by François Rabelais.
 
 
-## Overview 
+## The bigger picture
 
 The mechanisms available in MORK, MM2, and PathMap exist in large part to enable extreme efficiency at scale. Using these tools properly will involve writing code in ways that are not likely similar to the ways in which most people have traditionally programmed in other languages.
 
