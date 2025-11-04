@@ -1,4 +1,5 @@
 # Theory and Implementation Context
+## WARNING THAT THIS FILE IS CURRENTLY NOT EVEN IN ALPHA RELEASE FORM! Please be aware that charlie is in the process of adding to this file and that there will almost certainly be innaccuracies through the 2nd weekend in November, at which time, it will hopefully be close to a "finished first draft" that Adam, Alexey, Luke, Remy, Mike, Patrick and others can hopefully "properly correct" at that time.
 
 The below three softwares listed are ordered in terms of *level*:
 
