@@ -1,5 +1,3 @@
-# MM2 tutorial: Hexlife
-
 ## Hexlife
 
 Hexlife is a variant of Conway’s Game of Life played on a hexagonal grid rather than a square one. The rules are the following:
