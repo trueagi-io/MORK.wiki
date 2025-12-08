@@ -5,14 +5,14 @@ Hexlife is a variant of Conway’s Game of Life played on a hexagonal grid rathe
 - A living cell with 3 or more living neighbors dies of overpopulation.
 - A dead cell with exactly 2 living neighbors becomes alive.
 
-In short: if a cell has two neighbors it lives or revives, otherwise it dies or remains dead.
+In short: if a cell has two neighbors, it lives or revives; otherwise, it dies or remains dead.
 
 To get more intuition, check out this [visual implementation of hexlife](https://arunarjunakani.github.io/HexagonalGameOfLife/).
 
 ### Coordinate system
 To model the hexagonal grid, we use cube coordinates, where each cell is represented as a triple (q r s). These coordinates obey a simple constraint: q + r + s = constant for all cells.
 Moving to a neighboring cell keeps one of the coordinates fixed, adds 1 to another, and distracts one from the third.
-The six neigbors of a cell with coordinates (q r s) are:
+The six neighbors of a cell with coordinates (q r s) are:
 - (q+1, r, s-1)
 - (q+1, r-1, s)
 - (q, r-1, s+1)
@@ -35,11 +35,10 @@ Peano numbers encode natural numbers as repeated applications of a successor ope
 ```
 
 Note that it is also possible to implement hexlife using integers and integer operations. 
-
 ## MM2 implementation
 ### Initial grid
 
-As an example, consider a hexagonal grid in which cells (2 1 1), (1, 2, 1) and (1, 3, 0) are alive. We can express this in MM2 as follows:
+As an example, consider a hexagonal grid in which cells (2 1 1), (1, 2, 1), and (1, 3, 0) are alive. We can express this in MM2 as follows:
 
 ```MM2
 (alive ((S (S Z)) (S Z) (S Z)))
@@ -69,17 +68,17 @@ The key rule of Hexlife, that a cell lives when it has exactly two neighbors, is
 ```
 
 ### One evolution step
-To take one step in the game of life, we start by counting all the alive neighbors of alive cells. 
+To take one step in the game of life, we start by counting the number of alive neighbors of alive cells. 
 We also count neighbors for dead cells adjacent to living ones, since dead cells can become alive.
 
-These two steps can be executed at the same time. 
+These two steps can be executed simultaneously. 
 ```
 (exec 0 (, (alive $co) (neighbors $co $nco) (alive $nco))
         (O (count (anbs $co $k) $k $nco)))
 (exec 0 (, (alive $co) (neighbors $co $nco) (neighbors $nco $nnco) (alive $nnco))
         (O (count (anbs $nco $k) $k $nnco)))
 ```
-The number of alive neighbors of the alive cells, and the neighbors of the alive cells will be added to the space.
+The number of alive neighbors of the alive cells and the number of neighbors of the dead cells neighboring an alive cell will be added to the space.
 
 
 Now we update the grid based on neighbor counts. We start by removing all alive cells in ``exec 1``. 
@@ -92,8 +91,7 @@ Before the next iteration, we remove all neighbor-counting statements.
 ```
 (exec 3 (, (anbs $co $c)) (O (- (anbs $co $c))))
 ```
-
-### Step by step runtrough
+### Step-by-step Run-through
 We begin with the initial alive cells and neighbor rules:
 ```
 (alive ((S (S Z)) (S Z) (S Z)))
@@ -120,7 +118,7 @@ We begin with the initial alive cells and neighbor rules:
 (exec 3 (, (anbs $co $c)) (O (- (anbs $co $c))))
 ```
 
-After the first two execution statements, all neighbor counts of alive cells, and the neighbor counts of their neighbors will be added. 
+After the first two execution statements, the neighbor counts of alive cells and the neighbor counts of their neighbors will be added to the space. 
 
 ```
 (alive ((S (S Z)) (S Z) (S Z))) ; (2, 1, 1)
@@ -154,7 +152,7 @@ After the first two execution statements, all neighbor counts of alive cells, an
 (exec 3 (, (anbs $co $c)) (O (- (anbs $co $c))))
 ```
 
-After execution statements one and two, the alive cells will be updated. 
+After executing execution statements one and two, the alive cells will be updated. 
 
 ```
 (alive ((S Z) (S (S Z)) (S Z))) ; (1, 2, 1)
@@ -185,7 +183,7 @@ After execution statements one and two, the alive cells will be updated.
 (exec 3 (, (anbs $co $c)) (O (- (anbs $co $c))))
 ```
 
-The last execution statement then removes all neighbor counts, preparing the space for a next iteration. 
+The last execution statement then removes all neighbor counts, preparing the space for the next iteration. 
 
 ```
 (alive ((S Z) (S (S Z)) (S Z))) ; (1, 2, 1)
