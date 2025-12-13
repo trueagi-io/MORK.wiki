@@ -216,7 +216,7 @@ One might wonder, is it possible to represent these "prefix" values with S-expre
 
 The answer is yes!
 
-In the general case is a little tedious, but at least it is straightforward and mechanical.
+In the general case, this is a little tedious, but at least it is straightforward and mechanical.
 
 If one wants to represent this prefix `(abc (d _ _))` replace the `_` with free variables 
 (Make sure they are distinct! Otherwise, it isn't a prefix, it's a constraint; more on unification later.)
@@ -311,7 +311,7 @@ If we accept this, then we have a match.
 Let's revisit when we put in the second 'p'.
 
 We can see that "app" is our index into the set of words, but it is not necessarily a complete word yet, just a prefix.
-The suffix holds a set of suffixes af a search tree.
+The suffix holds a set of suffixes as a search tree.
 
 The search tree is made up of nodes like this (abstractly...).
 ```
