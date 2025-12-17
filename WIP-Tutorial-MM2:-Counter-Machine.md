@@ -24,6 +24,7 @@ Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_mac
 (state Z (REG 2 (S (S (S (S (S Z)))))))
 (state Z (REG 3 Z))
 (state Z (REG 4 Z))
+; Set the instruction counter to 0
 (state Z (IC Z))
 ; (if <peano_nonzero> <then> <else> <result>) -- ignore the highlighting, it's not built-in
 (if (S $n) $x $y $x)
@@ -36,6 +37,7 @@ Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_mac
 (4 != 1) (4 != 2) (4 != 0) (4 != 3)
 
 ; These are the three rules "(state k <previous_state>) => (state <k+1> <next_state>)" that evolve the system
+
 ; Update instruction counter to $j if $r is zero (keep the rest the same)
 ((step JZ $ts)
 ; for the current IC, maybe get the JZ instruction, get the register it checks, calculate next IC, and get all other state
@@ -45,7 +47,7 @@ Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_mac
 
 ; Increment register $r (keep the rest the same)
 ((step INC $ts)
-; for the current UC, maybe get the INC instruction, get the register, and all other, registers
+; for the current IC, maybe get the INC instruction, get the register, and all other, registers
   (, (state $ts (IC $i)) (program $i (INC $r)) (state $ts (REG $r $v)) ($r != $o) (state $ts (REG $o $ov)))
 ; set the next IC (just incremented), the calculated new register value, and keep all other registers
   (, (state (S $ts) (IC (S $i))) (state (S $ts) (REG $r (S $v))) (state (S $ts) (REG $o $ov))))
@@ -55,8 +57,12 @@ Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_mac
   (, (state $ts (IC $i)) (program $i (DEC $r)) (state $ts (REG $r (S $v))) ($r != $o) (state $ts (REG $o $ov)))
   (, (state (S $ts) (IC (S $i))) (state (S $ts) (REG $r $v)) (state (S $ts) (REG $o $ov))))  
 
-; Halt (do not keep the rest)
-; <nothing to carry over to the next state>
+; Halt, no progression to the next state
+((step HALT $ts)
+; for the current IC, maybe get the H instruction
+  (, (state $ts (IC $i)) (program $i H))
+; set the global halted property with the final state's clock
+  (, (HALTED $ts)))
 
 ; Run the counter machine, increment the clock every cycle, keeping all previous states
 ; Only scheduling the next batch of steps for execution when there's a next timestep state (not the case with halt)
@@ -66,4 +72,5 @@ Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_mac
            ((step $k $ts) $p0 $t0))
         (, (exec ($k $ts) $p0 $t0)
            (exec (clocked (S $ts)) $p1 $t1)))
+
 ```
