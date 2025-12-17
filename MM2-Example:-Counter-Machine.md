@@ -1,4 +1,9 @@
 Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_machine#Program](https://en.wikipedia.org/wiki/Counter_machine#Program)
+
+Run in `MORK/kernel` with 
+`cargo run --release -- resources/counter_machine_5.mm2`
+or for a fixed number of extra steps (e.g. 0 running just one step)
+`cargo run --release -- resources/counter_machine_5.mm2 --steps 0`
 ```scheme
 ; The following program is encoded in S-expressions or the metagraph
 ; Function: it copies the contents of register 2 to register 3
