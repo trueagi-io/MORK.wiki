@@ -1,5 +1,5 @@
 Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_machine#Program](https://en.wikipedia.org/wiki/Counter_machine#Program)
-```
+```scheme
 ; The following program is encoded in S-expressions or the metagraph
 ; Function: it copies the contents of register 2 to register 3
 ; 0   1   2   3   4   5   6   7   8   9
@@ -25,7 +25,7 @@ Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_mac
 (state Z (REG 3 Z))
 (state Z (REG 4 Z))
 (state Z (IC Z))
-; (if <peano_nonzero> <then> <else> <result>)
+; (if <peano_nonzero> <then> <else> <result>) -- ignore the highlighting, it's not built-in
 (if (S $n) $x $y $x)
 (if Z $x $y $y)
 ; Get all other registers (can be done via grounding, written out here)
