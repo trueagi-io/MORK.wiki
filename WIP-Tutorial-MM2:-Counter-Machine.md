@@ -79,6 +79,7 @@ Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_mac
 <summary>Full program output</summary>
 
 ```scheme
+; v  Yeeey we halted!  v
 (HALTED (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))))))))))))))))))))))))))))))))))))))
 ((step JZ $a) (, (state $a (IC $b)) (program $b (JZ $c $d)) (state $a (REG $c $e)) (if $e (S $b) $d $f) (state $a (REG $g $h))) (, (state (S $a) (IC $f)) (state (S $a) (REG $g $h))))
 ((step DEC $a) (, (state $a (IC $b)) (program $b (DEC $c)) (state $a (REG $c (S $d))) ($c != $e) (state $a (REG $e $f))) (, (state (S $a) (IC (S $b))) (state (S $a) (REG $c $d)) (state (S $a) (REG $e $f))))
@@ -108,7 +109,9 @@ Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_mac
 (state (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))))))))))))))))))))))))))))))))))))) (REG 0 Z))
 (state (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))))))))))))))))))))))))))))))))))))) (REG 1 Z))
 (state (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))))))))))))))))))))))))))))))))))))) (REG 2 (S (S (S (S (S Z)))))))
+; v  Yeeey, our final state has 5 in register 3, the copying we wanted to do!  v
 (state (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))))))))))))))))))))))))))))))))))))) (REG 3 (S (S (S (S (S Z)))))))
+; ^  success  ^
 (state (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))))))))))))))))))))))))))))))))))))) (REG 4 Z))
 (state (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))))))))))))))))))))))))))))))))))))) (IC (S (S (S (S (S Z)))))))
 (state (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))))))))))))))))))))))))))))))))))))) (REG 0 Z))
