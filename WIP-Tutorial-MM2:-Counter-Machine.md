@@ -21,8 +21,8 @@ Monotonic rewriting system version of [https://en.wikipedia.org/wiki/Counter_mac
 ; 0 0 5 0 0  ; contents
 (state Z (REG 0 Z))
 (state Z (REG 1 Z))
-(state Z (REG 2 (S (S (S (S (S Z)))))))
-(state Z (REG 3 Z))
+(state Z (REG 2 (S (S (S (S (S Z)))))))  ; so we want to copy the number 5 from here
+(state Z (REG 3 Z))  ; to here (currently 0)
 (state Z (REG 4 Z))
 ; Set the instruction counter to 0
 (state Z (IC Z))
