@@ -410,9 +410,9 @@ For example, you can try the [MM2-formatted dataset of the British royal family]
    ``ACS ~ |generation_n| * 1/2^n``  
    Implement a rule that sums these contributions across all generations.
 
-## [Part 2 - reachable set via patterns ](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P2)
+## [Part 2 - reachable set via patterns](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P2)
 
-## Part 3 - reachable under cost [WIP]
+## [Part 3 - reachable with budget](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P3)
 
 ## Part 4 - path to reachable [WIP]
 
