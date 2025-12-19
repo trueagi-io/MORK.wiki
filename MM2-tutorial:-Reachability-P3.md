@@ -1,5 +1,4 @@
 # MM2 Tutorial - Reachability
-*By Anneline Daggelinckx*
 
 [Reachability](https://en.wikipedia.org/wiki/Reachability) is the task of determining which elements can be reached from an initial set by repeatedly applying a given relation.
 In this tutorial, we will explore various types of reachability tasks and demonstrate how to encode them in MM2.
@@ -172,7 +171,8 @@ In the next step, we will fix this by explicitly adding rules that generate addi
 
 
 #### Adding arithmetic
-To be able to work with addition and inequalities, we explicitly add arithmetic information to the space.
+Although arithmetic operations will soon be added to the grounded functions of MM2, we currently need to add addition and inequality statements to the space explicitly.
+
 The idea is to include statements of the form `(x + y = z)` for all combinations of `x`, `y`, and `z` for which this equation holds.
 Similarly, we add statements representing inequalities of the form `(x <= y)`.
 
