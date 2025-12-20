@@ -394,14 +394,162 @@ Finally, `exec (2 0)` runs, producing the expected ancestor relations:
 
 ### Larger databases
 The same algorithm works on larger family trees.
-For example, you can try the [MM2-formatted dataset of the British royal family](https://github.com/trueagi-io/metta-examples/blob/main/aunt-kg/royal92_simple.metta).
+As an example, we will use the [MM2-formatted dataset of the royal families](https://github.com/trueagi-io/metta-examples/blob/main/aunt-kg/royal92_simple.metta).
+
+#### Data Separation
+Since datasets “in the wild” can become large, it is good practice to keep data in separate files from the code itself, unlike in the mock example above. This separation improves readability and makes it easier to maintain both the data and the logic independently.
+Before execution, we concatenate the data and code files into a single file. We then execute the merged file as usual.
+
+In our case, you can download the [royal family dataset](https://github.com/trueagi-io/metta-examples/blob/main/aunt-kg/royal92_simple.metta) and save it locally in, for example, `royal92_simple.mm2`.  
+We place our code in a separate file, for example, `ReachabilityP1.mm2`.
+
+To run the code with the data, we concatenate both files into a new file, for example, `eval.mm2`. We can merge the files either by manually copying the contents of both files into `eval.mm2`, 
+or via the command line using `cat royal92_simple.mm2 ReachabilityPt1Royal.mm2 > eval.mm2`. 
+We then execute the resulting `eval.mm2` file.
+
+You can find more information on structuring code and data files in [the MM2 structuring code tutorial](https://github.com/ClarkeRemy/MM2_Structuring_Code/blob/main/structuring_code/structuring_code_02_Basics.md).
+
+
+#### Dataset Overview
+
+Let’s look at a small sample of the dataset:
+```mm2
+(hasName "@I1534@" "Edward the_Confessor //")
+(hasName "@I1779@" "Edgar the_Peaceful //")
+(hasName "@I1532@" "Emma of_Normandy //")
+(hasName "@I1533@" "Ethelred_II the_Unready //")
+(hasName "@I1530@" "Richard_I the_Fearless of_Normandy//")
+(hasName "@I1531@" "Gunnor of_Denmark //")
+...
+(hasId "Edward the_Confessor //" "@I1534@")
+(hasId "Edgar the_Peaceful //" "@I1779@")
+(hasId "Emma of_Normandy //" "@I1532@")
+(hasId "Ethelred_II the_Unready //" "@I1533@")
+(hasId "Richard_I the_Fearless of_Normandy//" "@I1530@")
+(hasId "Gunnor of_Denmark //" "@I1531@")
+...
+(male "@I1534@")
+(male "@I1779@")
+(male "@I1533@")
+(male "@I1530@")
+(female "@I1532@")
+(female "@I1531@")
+...
+(parent "@I1779@" "@I1533@")
+(parent "@I1533@" "@I1534@")
+(parent "@I1530@" "@I1532@")
+(parent "@I1532@" "@I1534@")
+(parent "@I1531@" "@I1532@")
+...
+```
+
+Since multiple royals may share the same name, each person is assigned a unique identifier. These identifiers have the form `"@Ixxxx@"`, where the `x` characters represent digits. 
+All relationships in the dataset are defined using these identifiers rather than names.
+
+#### Using Our Code
+
+We can use the code developed earlier in this tutorial directly on this new dataset. For example, we can find all ancestors of Edward the Confessor, with identifier `"@I1534@"`.
+In this case, our `ReachabilityP1.mm2` file looks as follows:
+```
+(poi "@I1534@")
+
+(exec (0 0) (, (parent $p $c))
+            (, (child $c $p)))
+
+(exec (0 1) (, (poi $c) (child $c $p))
+            (, (generation Z $c $p)))
+            
+(exec (1 Z) (, (exec (1 $l) $ps $ts)
+               (generation $l $c $p) (child $p $gp) )
+            (, (exec (1 (S $l)) $ps $ts)
+               (generation (S $l) $c $gp) ))
+
+(exec (2 0) (, (generation $_ $p $a))
+            (, (anscestor $p $a)))
+```
+
+After concatenating with the data, this gives us the following results:
+
+```mm2
+(anscestor "@I1534@" "@I1530@")
+(anscestor "@I1534@" "@I1531@")
+(anscestor "@I1534@" "@I1532@")
+(anscestor "@I1534@" "@I1533@")
+(anscestor "@I1534@" "@I1779@")
+(anscestor "@I1534@" "@I1780@")
+(anscestor "@I1534@" "@I1786@")
+(anscestor "@I1534@" "@I1787@")
+(anscestor "@I1534@" "@I1792@")
+(anscestor "@I1534@" "@I1793@")
+(anscestor "@I1534@" "@I1964@")
+(anscestor "@I1534@" "@I1965@")
+(anscestor "@I1534@" "@I1966@")
+(anscestor "@I1534@" "@I1967@")
+(anscestor "@I1534@" "@I1973@")
+(anscestor "@I1534@" "@I1974@")
+```
+
+While the identifier-based output is correct, it is not very readable. 
+With minimal changes, we can improve usability by working with names instead of identifiers.
+
+#### Add-on: Names Instead of IDs
+
+We continue to use identifiers rather than names as input. The reason is that multiple people can share the same name, while identifiers uniquely distinguish individuals in the dataset.
+
+In a real-world use case, the typical workflow is first to search the data for a given name. If this name corresponds to multiple identifiers, additional attributes, such as gender, birth date, or other available metadata, are used to disambiguate until a unique person of interest and their corresponding ID are identified.
+
+After computing the ancestor relationships using these identifiers, we use the `hasName` relation to map them back to human-readable names. We keep both the name and the identifier, again because multiple people can share the same name. 
+
+The adjusted code looks as follows:
+
+```mm2
+(poi "@I1534@")
+
+(exec (0 0) (, (parent $p $c))
+            (, (child $c $p)))
+
+(exec (0 1) (, (poi $c) (child $c $p))
+            (, (generation Z $c $p)))
+            
+(exec (1 Z) (, (exec (1 $l) $ps $ts)
+               (generation $l $c $p) (child $p $gp) )
+            (, (exec (1 (S $l)) $ps $ts)
+               (generation (S $l) $c $gp) ))
+
+(exec (2 0) (, (generation $_ $p $a) (hasName $p $pn) (hasName $a $an)) ; <--- get the name of person and anscestor
+            (, (anscestor ($p $pn) ($a $an))))                          ; <--- add the names to the ids                  
+                       
+```
+
+This code produces results listing the names of Edward the Confessor’s ancestors, making the output easier to interpret.
+
+```mm2
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1530@" "Richard_I the_Fearless of_Normandy//"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1531@" "Gunnor of_Denmark //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1532@" "Emma of_Normandy //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1533@" "Ethelred_II the_Unready //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1779@" "Edgar the_Peaceful //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1780@" "Elfrida  //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1786@" "Edmund_I the_Elder //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1787@" "St._Elgiva  //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1792@" "Edward the_Elder //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1793@" "Edgiva  //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1964@" "Alfred the_Great //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1965@" "Ealhswith  //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1966@" "Ethelwulf  //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1967@" "Osburh  //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1973@" "Egbert  //"))
+(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1974@" "Redburh  //"))
+```
+
 
 
 ### Exercises
 1. **Find all people who are `related` to a given person or set of people.**  
    Use reachability (or your own definition of “related”) to explore the family tree beyond direct ancestral lines.
 
-2. **Use the `ancestor` information computed in this tutorial to detect whether the family contains cases of `incest`.**  
+2. **Use the `ancestor` information computed in this tutorial to detect whether the family contains cases of `incest`. 
+Test your code on the [royal family data](https://github.com/trueagi-io/metta-examples/blob/main/aunt-kg/royal92_simple.metta).**  
    Hint: you can use the `related` relation from the previous excercise.
 
 3. **Compute the Ancestral Contribution Score (ACS) of a given person.**  
