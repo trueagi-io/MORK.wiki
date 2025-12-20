@@ -394,7 +394,7 @@ Finally, `exec (2 0)` runs, producing the expected ancestor relations:
 
 ### Larger databases
 The same algorithm works on larger family trees.
-As an example, we will use the [MM2-formatted dataset of the royal families](https://github.com/trueagi-io/metta-examples/blob/main/aunt-kg/royal92_simple.metta).
+As an example, we will use the [MM2-formatted dataset of the royal families](https://github.com/trueagi-io/metta-examples/blob/main/aunt-kg/royal92_simple.metta). Note that the [preprocessing of this dataset is also done in MM2](https://github.com/trueagi-io/MORK/blob/33ea346af5335755e41d7bb1ab003583be7bc517/python/aunt-kg.py#L24-L40).
 
 #### Data Separation
 Since datasets “in the wild” can become large, it is good practice to keep data in separate files from the code itself, unlike in the mock example above. This separation improves readability and makes it easier to maintain both the data and the logic independently.
