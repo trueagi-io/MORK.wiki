@@ -30,7 +30,10 @@ In our mm2 representation, a street is represented by a fact of the form `street
 Streets are **directed**: a statement `(street A B 1)` allows travel from `A` to `B`, but not from `B` to `A`.
 If a street can be used in both directions, we explicitly add two facts, one for each direction.
 
-The concrete street map used in this example is shown [here](https://is.gd/67NKWE).
+The concrete street map used in this example looks like this:
+
+<img src="https://github.com/user-attachments/assets/37ddae85-5bf9-4372-85db-6a1a47ce46d0" width=40%>
+
 We encode it in MM2 as follows:
 
 ```MM2
@@ -56,11 +59,11 @@ We encode it in MM2 as follows:
 We assume that `H` represents the hospital.
 The question we want to answer is: starting from `H`, which other buildings can be reached within, e.g., four steps?
 
-A diagram showing all reachable buildings can be found [here](https://is.gd/ncDmoe).
+Here is a diagram showing all reachable buildings from `H` in maximum four steps:
 
+<img src="https://github.com/user-attachments/assets/b61682f4-4028-4199-89ab-0e4635c0fcee" width=40%>
 
 ### Code build-up
-
 We now build up the mm2 code step by step. 
 
 Since we are interested in buildings that are reachable from `H`, we can start by defining our starting point. This keeps the code easily adjustable if we ever want to change the starting point. 
