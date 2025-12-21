@@ -21,11 +21,11 @@ see the following link and the additional ones in this series:<br>
 https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P1
 
 <b> To understand how the metagraph is represented in MORK</b>,<br> 
-dive into<br>
+dive into
 https://github.com/trueagi-io/MORK/wiki/Data-in-MORK
 
 <b> To deepen your understanding of the language and follow along</b>,<br>
-see<br>
+see
 https://github.com/ClarkeRemy/MM2_Structuring_Code 
 
 ## The bigger picture
