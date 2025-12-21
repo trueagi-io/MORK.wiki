@@ -6,26 +6,26 @@ This wiki is a living document and at any time may not be the authoritative sour
 
 ## Where to start
 
-### If you are already familiar with graph rewriting, 
+<b>If you are already familiar with graph rewriting</b>,<br> 
 check out the metagraph rewriting spec, available at<br>
 https://arxiv.org/pdf/2112.08272
 and some motivating examples:<br>
 https://github.com/trueagi-io/MORK/wiki/MM2-Example:-Counter-Machine
 
-### If you've been in touch with graph rewriting before, 
-but are unsure how to express different problems in it, take a look at
+<b> If you've been in touch with graph rewriting before</b>,<br>
+but are unsure how to express different problems in it, take a look at<br>
 https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Hexlife
 
-### If you want to use MORK as a generalized graph database, 
-see the following link and the additional ones in this series:
+<b> If you want to use MORK as a generalized graph database</b>,<br> 
+see the following link and the additional ones in this series:<br>
 https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P1
 
-### To understand how the metagraph is represented in MORK 
-dive into
+<b> To understand how the metagraph is represented in MORK</b>,<br> 
+dive into<br>
 https://github.com/trueagi-io/MORK/wiki/Data-in-MORK
 
-### To deepen your understanding of the language and follow along, 
-see
+<b> To deepen your understanding of the language and follow along</b>,<br>
+see<br>
 https://github.com/ClarkeRemy/MM2_Structuring_Code 
 
 ## The bigger picture
