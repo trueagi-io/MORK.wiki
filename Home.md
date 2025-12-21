@@ -7,9 +7,9 @@ This wiki is a living document and at any time may not be the authoritative sour
 ## Where to start
 
 ### If you are already familiar with graph rewriting, 
-check out the metagraph rewriting spec, available at
+check out the metagraph rewriting spec, available at<br>
 https://arxiv.org/pdf/2112.08272
-and some motivating examples:
+and some motivating examples:<br>
 https://github.com/trueagi-io/MORK/wiki/MM2-Example:-Counter-Machine
 
 ### If you've been in touch with graph rewriting before, 
