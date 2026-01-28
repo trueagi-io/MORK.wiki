@@ -155,6 +155,18 @@ We translated this PDDL description into MM2 (by hand but this could be done aut
 ```
 </details>
 
+We can also create a transition system for BlocksWorld with three blocks. 
+To do that, we change the initial state to:
+
+```common lisp
+(state init (handempty))
+(state init (clear A))
+(state init (clear B))
+(state init (clear C))
+(state init (ontable A))
+(state init (ontable B))
+(state init (ontable C))
+```
 
 <details>
 <summary>Full program output for three blocks</summary>
