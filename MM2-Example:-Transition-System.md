@@ -1,9 +1,10 @@
-In this example we will build a [labelled transition system](https://en.wikipedia.org/wiki/Transition_system) for the BlocksWorld domain. 
-We started from the [PDDL description](https://github.com/gerryai/PDDL4J/blob/master/pddl/blockworld/blocksworld.pddl), which specifies predicates, actions, and how actions affect the world. 
-We translated this PDDL description into MM2 (by hand but this could be done automatically), and used it to build a transition system of BlocksWorld with two blocks. 
+In this example, we build a [labelled transition system](https://en.wikipedia.org/wiki/Transition_system) for the BlocksWorld planning domain. 
+
+We started from a [PDDL description](https://github.com/gerryai/PDDL4J/blob/master/pddl/blockworld/blocksworld.pddl) of the domain, which defines predicates and actions, and how each action changes the state of the world. 
+We translated this PDDL description into MM2 (manually, here, although this step could be automated) and used the resulting MM2 program to construct the transition system for BlocksWorld with two blocks.
 
 ```common lisp
-; -- translation of the PDDL blocksworld domain into MM2 --
+; -- translation of the PDDL BlocksWorld domain into MM2 --
 
 (pre (pick-up $x) $s (, (state $s (clear $x)) (state $s (ontable $x)) (state $s (handempty))))
 (pos-eff (pick-up $x) (holding $x))
@@ -41,37 +42,39 @@ We translated this PDDL description into MM2 (by hand but this could be done aut
 
 
 ; -- hash the initial state and mark it as a new state --
-; We will hash all states such that, when an already visited state is reached performing an action, the transition points to the already existing state
-; Building a transition system is an iterative process. We mark states as "new", such that we can keep track of when the system stabilized and no new states are added anymore. 
+; We hash each state so that if we reach a previously visited state by applying an action,
+; the transition points to the existing state.
+; Building a transition system is an iterative process. 
+; We mark states as "new", so we can detect when the construction has stabilized, and no additional states are being added.
 (exec 0 (, (state init $prop)) (O (hash (hash init $h) $h $prop)))
 (exec 1 (, (hash init $h) (state init $prop)) (, (state $h $prop) (new $h)))
 
 
 ; -- the iterative process --
-; every iteration consists of a number of steps: 
+; Each iteration consists of the following steps: 
 
 ; step 0
 ; our state space contains: (state $s $prop1) (state $s $prop2)
 ; and match precondition (pre $a $s0 (, (state $s0 $prop1) (state $s0 $prop2)))
 ; step 1
 ; (action $a applies to $s)
-; define new (temporary) state (temp ($s act $a) $prop)  (with same properties)
+; define a new (temporary) state (temp ($s act $a) $prop)  with the same properties
 ; step 2
 ; add all positive effects, and remove all negative effects
 ; step 3
 ; calculate the hash of our new states' properties (hash ($s act $a) $h)
 ; step 4
-; make an edge from old to new labeled by action
+; add an edge from the old state to the new labeled by the action
 ; step 5
 ; mark the new hashes as new states
 ; step 6
-; remove the "new" statement if the state already existed 
+; remove the "new" marker if the state already existed 
 ; step 7
-; make a new state identified by the hash, with the properties of the temporary state
+; create the canonical state identified by the hash, using the properties of the temporary state
 ; step 8
-; clean up our mess
+; clean up temporary facts
 ; step 9
-; add new iteration
+; add the next iteration
 
 (exec 9 (, (pre $a $s $q) (exec 9 $ps $ts) (new $s))
         (, 
@@ -155,8 +158,7 @@ We translated this PDDL description into MM2 (by hand but this could be done aut
 ```
 </details>
 
-We can also create a transition system for BlocksWorld with three blocks. 
-To do that, we change the initial state to:
+We can also construct a transition system for BlocksWorld with three blocks. To do so, we change the initial state as follows:
 
 ```common lisp
 (state init (handempty))
