@@ -178,65 +178,73 @@ UNDER CONSTRUCTION
 ```
 
 ### Code build-up
-The goal is to find all reachable states, starting from a certain initial state, and keeping the trail of actions used to reach that state. 
+Our goal is to compute all states reachable from a chosen initial state, and store the action sequence used to reach each state. 
 
-We will first define an initial state. Let us pick e.g. state 1, where all three blocks are lying on the table.
+We start by selecting an initial state. Here we use state 1, where all three blocks are on the table.
 ```common lisp
 (init 1)
 ```
 
-Next, we will engineer what we want our paths to look like. First of all, we want to express what states are reachable, and it can be also nice to know in what number of steps.
-Let's say we define statements:
+#### Representation of paths
+To say that state `$t` is reachable from `$s` in `$len` steps, we use the following statement:
 `
-(reachable $pathlength $s $t)
+(reachable $len $s $t)
 `
-to say that there is a path from state `$s` to state `$t` of length `$pathlength`. 
-The pathlength will also be used to monitor the iterative process, keeping track of what the lastly added paths are.
 
-Next, we also want to keep the actions used to form the path. Let's make statements of `(step $i (path $s $t $pathidentifier) $a)` which say that for a path from `$s` to `$t` with identifier `$pathidentifier`, the `$i`th action taken is `$a`.
-The reason we need a path identifier is that, even if we allow only for the shortest path from `$s` to `$t`, there might be multiple paths with the same length.
-To be sure not to mix these paths up, we give every path a unique identifier. 
-We will let this identifier be the trace of actions taken. 
+Besides providing extra information, we also use `$len` to keep track of the iterative process. Each iteration, it labels what paths were found in that iteration. The process stops once an iteration adds no new, longer paths.
 
-We can now write code to get that output.
+To store the actual action trace, we store the `$i`th action of each path. 
+`(step $i (path $s $t $pid) $a)`
+meaning in the path from `s` to `t` with path identifier `$pid`, the `$i`th action is `$a`.
 
-We start by marking all states reachable from the initial state as reachable. 
-Since our goal is to find only the shortest path(s) to any reachable state, we also keep track of the visited states. 
-We will use this as our **stop criterion**.
+Why the path identifier `$pid`? Even if we only keep the shortest paths, there can still be multiple shortest paths between the same pair of states. The identifier prevents mixing their steps. Here, we simply use the action trace itself as the identifier. As a path identifier, we will use the action trace. 
+
+Finally, we track visited states so we only keep the shortest paths:
+`
+(visited $x)
+`
+Once a state is visited, any longer path reaching it is discarded.
+
+#### One-step reachability from the initial state
+
+We first add all one-step transitions out of the initial state. For each transition, we:
+- mark the target as reachable at length Z,
+- record the single action as step Z,
+- mark both endpoints as visited.
 
 ```common lisp
 (exec (0 1) (, (init $s) (t $s $t $a))
             (, (reachable Z $s $t)
-                (step Z (path $s $t ($a)) $a)   ; <--- use action as path identifier
+                (step Z (path $s $t $a) $a)   ; <--- use action as path id
                 (visited $s) (visited $t)))
 ```
 
-Now we have our initial statements in place, we want to start the iterative process. 
-For every path of the previous iteration, we see whether there is a new reachable state one step further away.
-To only include paths to unvisited states, what we do is we add the new paths to all reachable states, and remove the ones we already visited.
-A first step of the iteration process looks like this:
+#### One iteration step
+For every path of the previous iteration, we check whether there is a new reachable state that can be reached one transition further away.
+Since we only want to find the shortest paths, we remove the paths to states that we have already visited.
 
 ```common lisp
-(exec (1 0) (, (reachable Z $s $t) (t $t $u $a)     ; <--- Add one step to the paths of the last iteration
+(exec (1 0) (, (reachable Z $s $t) (t $t $u $a)     
                (step $i (path $s $t $pa) $a2) 
                (visited $v))
-            (O (+ (reachable (S Z) $s $u))
-               (- (reachable (S Z) $s $v))          ; <--- remove if $u was already visited
-               (+ (step $i (path $s $u ($a $pa)) $a2))
+            (O (+ (reachable (S Z) $s $u))          ; extend paths of previous iteration
+               (- (reachable (S Z) $s $v))          ; remove if target was already visited
+               (+ (step $i (path $s $u ($a $pa)) $a2))  ; copy existing steps
                (- (step $i (path $s $v ($a $pa)) $a2))
-               (+ (step (S Z) (path $s $u ($a $pa)) $a))
+               (+ (step (S Z) (path $s $u ($a $pa)) $a))  ; append new last step
                (- (step (S Z) (path $s $v ($a $pa)) $a))
                (+ (visited $u))))
 ```
 
-To make the process iterative, we will, similar to the examples in the previous parts of this reachability tutorial, let the execution statement add itself to the space.
+#### Make it iterative
+To keep iterating, we let the execution statement re-add itself with an incremented iteration counter. This is the same pattern as in earlier parts of the tutorial.
 
 ```common lisp
-(exec (1 Z) (, (exec (1 $l) $ps $ts)
+(exec (1 Z) (, (exec (1 $l) $ps $ts)              ; match on itself
                (reachable $l $s $t) (t $t $u $a)
                (step $i (path $s $t $pa) $a2) 
                (visited $v))
-            (O (+ (exec (1 (S $l)) $ps $ts))
+            (O (+ (exec (1 (S $l)) $ps $ts))      ; adds itself back to the space
                (+ (reachable (S $l) $s $u))
                (- (reachable (S $l) $s $v))
                (+ (step $i (path $s $u ($a $pa)) $a2))
@@ -246,22 +254,22 @@ To make the process iterative, we will, similar to the examples in the previous 
                (+ (visited $u))))
 ```
 
-
 ### Step-By-Step Run-Through
 
-#### Transition system building
+For simplicity, we omit the statements that define the transition system. To run the system, concatenate the code below with the code in the final data section. 
 
-#### Reachability
-For simplicity, I will leave out the statements that define the transition system.
+We start with three statements:
+- the initial state,
+- the one-step seeding rule, and
+- the iterative rule that extends paths by one action.
 
-We start with the whole system:
 ```common lisp
 (init 1)
 
 (exec (0 1) (, (init $s) (t $s $t $a))
             (, (reachable Z $s $t)
-        	(step Z (path $s $t ($a)) $a)
-        	(visited $s) (visited $t)))
+         (step Z (path $s $t ($a)) $a)
+         (visited $s) (visited $t)))
 
 
 
@@ -279,8 +287,9 @@ We start with the whole system:
                (+ (visited $u))))
 ```
 
+#### Step 0
 
-`--steps 0` runs `exec (0 1)`.
+Running with the `--steps 0` flag fires `exec (0 1)`. It adds all states reachable in one transition from the initial state, and stores the first action for each path. 
 
 ```common lisp
 (init 1)
@@ -292,7 +301,6 @@ We start with the whole system:
 (reachable Z 1 2)
 (reachable Z 1 9)
 (reachable Z 1 16)
-
 
 (step Z (path 1 2 (pickup (A))) (pickup (A)))
 (step Z (path 1 9 (pickup (B))) (pickup (B)))
@@ -301,27 +309,32 @@ We start with the whole system:
 (exec (1 Z) (, (exec (1 $a) $b $c) (reachable $a $d $e) (t $e $f $g) (step $h (path $d $e $i) $j) (visited $x10)) (O (+ (exec (1 (S $a)) $b $c)) (+ (reachable (S $a) $d $f)) (- (reachable (S $a) $d $x10)) (+ (step $h (path $d $f ($g $i)) $j)) (- (step $h (path $d $x10 ($g $i)) $j)) (+ (step (S $a) (path $d $f ($g $i)) $g)) (- (step (S $a) (path $d $x10 ($g $i)) $g)) (+ (visited $f))))
 ```
 
-So, we see that states 2, 9 and 16 are reachable in one step, each by picking up one of the blocks. 
+We see that states 2, 9, and 16 are reachable in one step, each by picking up one of the blocks. 
+
+#### Step 1: First iteration
 Next, the iterative execution statement will fire. 
 
-`--steps 1`
+With flag `--steps 1`, the iterative rule fires for the first time, and adds a possible step to each path. 
+
 ```common lisp
 (init 1)
 
 (visited 1)
 (visited 2)
-(visited 3)
+(visited 3) ; <--- Added
 (visited 6)
 (visited 9)
-(visited 10)
-(visited 13)
-(visited 16)
-(visited 17)
-(visited 20)
+(visited 10) ; <--- Added
+(visited 13) ; <--- Added
+(visited 16) ; <--- Added
+(visited 17) ; <--- Added
+(visited 20) ; <--- Added
 
 (reachable Z 1 2)
 (reachable Z 1 9)
 (reachable Z 1 16)
+
+; Added all reachable states in two steps
 (reachable (S Z) 1 3)
 (reachable (S Z) 1 6)
 (reachable (S Z) 1 10)
@@ -330,7 +343,7 @@ Next, the iterative execution statement will fire.
 (reachable (S Z) 1 20)
 
 (step Z (path 1 2 (pickup (A))) (pickup (A)))
-(step Z (path 1 3 ((stack (A B)) (pickup (A)))) (pickup (A)))
+(step Z (path 1 3 ((stack (A B)) (pickup (A)))) (pickup (A))) ; <--- First step to reach state 3
 (step Z (path 1 6 ((stack (A C)) (pickup (A)))) (pickup (A)))
 (step Z (path 1 9 (pickup (B))) (pickup (B)))
 (step Z (path 1 10 ((stack (B A)) (pickup (B)))) (pickup (B)))
@@ -338,7 +351,7 @@ Next, the iterative execution statement will fire.
 (step Z (path 1 16 (pickup (C))) (pickup (C)))
 (step Z (path 1 17 ((stack (C A)) (pickup (C)))) (pickup (C)))
 (step Z (path 1 20 ((stack (C B)) (pickup (C)))) (pickup (C)))
-(step (S Z) (path 1 3 ((stack (A B)) (pickup (A)))) (stack (A B)))
+(step (S Z) (path 1 3 ((stack (A B)) (pickup (A)))) (stack (A B))) ; <--- Second step to reach state 3
 (step (S Z) (path 1 6 ((stack (A C)) (pickup (A)))) (stack (A C)))
 (step (S Z) (path 1 10 ((stack (B A)) (pickup (B)))) (stack (B A)))
 (step (S Z) (path 1 13 ((stack (B C)) (pickup (B)))) (stack (B C)))
@@ -348,15 +361,23 @@ Next, the iterative execution statement will fire.
 (exec (1 (S Z)) (, (exec (1 $a) $b $c) (reachable $a $d $e) (t $e $f $g) (step $h (path $d $e $i) $j) (visited $x10)) (O (+ (exec (1 (S $a)) $b $c)) (+ (reachable (S $a) $d $f)) (- (reachable (S $a) $d $x10)) (+ (step $h (path $d $f ($g $i)) $j)) (- (step $h (path $d $x10 ($g $i)) $j)) (+ (step (S $a) (path $d $f ($g $i)) $g)) (- (step (S $a) (path $d $x10 ($g $i)) $g)) (+ (visited $f))))
 ```
 
-We see that states 3, 6, 10, 13, 17, and 20 are reachable within two steps from state 1. 
-We can check how we reached e.g. state 3. For the path from 1 to 3 we have:
+This adds the states reachable in two steps from state 1: 3, 6, 10, 13, 17, 20.
+Each comes with a two-action trace. For example, state 3 is reached by:
 - `(step Z (path 1 3 ((stack (A B)) (pickup (A)))) (pickup (A)))`
 - `(step (S Z) (path 1 3 ((stack (A B)) (pickup (A)))) (stack (A B)))`
 
-Which tells us we can reach state 3 from state 1 by first picking up block A, and then stacking block A on block B.
-We see that the execution statement is added to the space again, adding one to the Peano number iteration counter. 
+So the shortest plan from 1 to 3 is:
+1. `pickup(A)`
+2. `stack(A B)`
 
-`--steps 2`
+At the end of this step, the rule also re-adds itself as `exec (1 (S Z))` to continue the process.
+
+#### Step 2 and Step 3: keep extending
+With `--steps 2`, the same mechanism produces paths of length 3, marks the newly discovered states as visited, and adds the execution statement back to the space.
+
+<details>
+<summary>Space after steps 2</summary>
+
 ```common lisp
 (init 1)
 (visited 1)
@@ -429,10 +450,12 @@ We see that the execution statement is added to the space again, adding one to t
 (exec (1 (S (S Z))) (, (exec (1 $a) $b $c) (reachable $a $d $e) (t $e $f $g) (step $h (path $d $e $i) $j) (visited $x10)) (O (+ (exec (1 (S $a)) $b $c)) (+ (reachable (S $a) $d $f)) (- (reachable (S $a) $d $x10)) (+ (step $h (path $d $f ($g $i)) $j)) (- (step $h (path $d $x10 ($g $i)) $j)) (+ (step (S $a) (path $d $f ($g $i)) $g)) (- (step (S $a) (path $d $x10 ($g $i)) $g)) (+ (visited $f))))
 
 ```
+</details>
 
-We see that now, the paths of length 3 are added. 
+With `--steps 3`, it produces paths of length 4. At this point, all states are marked `(visited ...)`. 
 
-`--steps 3`
+<details>
+<summary>Space after steps 3</summary>
 
 ```common lisp
 (init 1)
@@ -542,12 +565,14 @@ We see that now, the paths of length 3 are added.
 
 (exec (1 (S (S (S Z)))) (, (exec (1 $a) $b $c) (reachable $a $d $e) (t $e $f $g) (step $h (path $d $e $i) $j) (visited $x10)) (O (+ (exec (1 (S $a)) $b $c)) (+ (reachable (S $a) $d $f)) (- (reachable (S $a) $d $x10)) (+ (step $h (path $d $f ($g $i)) $j)) (- (step $h (path $d $x10 ($g $i)) $j)) (+ (step (S $a) (path $d $f ($g $i)) $g)) (- (step (S $a) (path $d $x10 ($g $i)) $g)) (+ (visited $f))))
 ```
+</details>
 
-Again, a new execution statement is added, but we also see that all states are marked as visited now. 
-This means that, in the execution statement, all statements that will be added, will also be removed again.
-Therefore, in our next step, we will see that there is a new execution statement added with iteration label `(S (S (S (S Z))))`, but no new reachable states. 
+#### Step 4: no new reachable states
 
-`--steps 4`
+Since all states are marked as visited, the consequence is: once every state is visited, any newly proposed (reachable ...) will be immediately removed by the “subtract visited targets” part of the execution statement. So the iteration can no longer grow the reachable set.
+
+<details>
+<summary>Space after steps 4</summary>
 
 ```common lisp
 (init 1)
@@ -657,11 +682,17 @@ Therefore, in our next step, we will see that there is a new execution statement
 
 (exec (1 (S (S (S (S Z))))) (, (exec (1 $a) $b $c) (reachable $a $d $e) (t $e $f $g) (step $h (path $d $e $i) $j) (visited $x10)) (O (+ (exec (1 (S $a)) $b $c)) (+ (reachable (S $a) $d $f)) (- (reachable (S $a) $d $x10)) (+ (step $h (path $d $f ($g $i)) $j)) (- (step $h (path $d $x10 ($g $i)) $j)) (+ (step (S $a) (path $d $f ($g $i)) $g)) (- (step (S $a) (path $d $x10 ($g $i)) $g)) (+ (visited $f))))
 ```
+</details>
 
-This new execution statement will not match anymore, since there is no statement of the form `(reachable (S (S (S (S Z)))) $d $e)`. 
-Running for one more step will thus end the iterative process, and we are left with all reachable states and the steps to get to them.
+#### Step 5: termination
+On the next step, the new exec fact no longer matches anything because there is no `(reachable <that-iteration> ...)` to extend. Since not all patterns are matched, the templates are not added to the space, the execution statement is not re-added to the space, and execution stops. We are left with:
 
-`--steps 5`
+- all reachable states `(reachable ...)`, labeled by shortest distance, and
+- the corresponding action traces `(step ...)` that reconstruct each shortest path.
+
+<details>
+<summary>Space after steps 5 - End Result</summary>
+
 ```common lisp
 (init 1)
 (visited 1)
@@ -769,4 +800,4 @@ Running for one more step will thus end the iterative process, and we are left w
 (step (S (S (S Z))) (path 1 22 ((stack (A C)) ((pickup (A)) ((stack (C B)) (pickup (C)))))) (stack (A C)))
 ```
 
-And we are done!
+</details>
