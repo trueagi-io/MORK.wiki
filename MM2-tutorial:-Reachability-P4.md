@@ -115,15 +115,14 @@ To compute the next state, we:
 
 The resulting set of propositions defines the successor state.
 
-### PDDL to MM2
-UNDER CONSTRUCTION
+### Final data (generated in MM2)
 
-### Building the transition system
-UNDER CONSTRUCTION
+We generate the transition system by translating the Blocksworld PDDL domain to MM2 and enumerating all applicable actions from each state. 
+A worked example of this translation and generation process is available in the [Transition System example](https://github.com/trueagi-io/MORK/wiki/MM2-Example:-Transition-System.md)
 
-### Final data
+For this tutorial we use the instance with three blocks `A`, `B`, and `C`. For readability, we replace hash-based state identifiers with integers.
 
-
+Below is the resulting transition-system data.
 ```common lisp
 ; states
 (eval 1 (ontable(A))) (eval 1 (ontable(B))) (eval 1 (ontable(C))) (eval 1 (clear(A))) (eval 1 (clear(B))) (eval 1 (clear(C))) (eval 1 (handEmpty))
