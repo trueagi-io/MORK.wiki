@@ -38,6 +38,7 @@ Blocksworld uses the following predicates:
 - `clear($x)`: there is no block on top of block x
 - `on($x $y)`: block x is on top of block y
 - `holding($x)`: the robot arm is holding block x
+- `hand-empty`: the robot arm is not holding anything
 
 These predicates will be used to define states. A state consists of the set of predicates that are true in that state; all others are assumed to be false. 
 
