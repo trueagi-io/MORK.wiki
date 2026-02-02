@@ -36,7 +36,7 @@ Both of the above limitations are work in progress. These features will be added
 
 
 
-```common lisp
+```scheme
 ; --------- CTL IN MM2 ---------
 
 ; --- Kripke Model (replace by your own model if desired)---
@@ -242,7 +242,7 @@ Both of the above limitations are work in progress. These features will be added
 <details>
 <summary>Full program output</summary>
 
-```
+```scheme
 ((EG iter (step 1)) (, (t $a $b) (Q1 $b) (Q1 $a) (Q1 $c)) (O (+ (to delete $c)) (- (to delete $a)) (- (WIP))))
 ((EG iter (step 2)) (, (to delete $a)) (O (- (Q1 $a)) (- (to delete $a)) (+ (WIP))))
 ((check ($a) $b) (, (eval $c $a)) (, (true ($a) $c)))
