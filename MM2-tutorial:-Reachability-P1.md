@@ -562,6 +562,6 @@ Test your code on the [royal family data](https://github.com/trueagi-io/metta-ex
 
 ## [Part 3 - reachable with budget](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P3)
 
-## Part 4 - path to reachable [WIP]
+## [Part 4 - path to reachable](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P4)
 
 ## Part 5 - putting it all together [WIP]
