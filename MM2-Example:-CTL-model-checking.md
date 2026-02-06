@@ -34,12 +34,13 @@ Limitations/WIP:
 
 Both of the above limitations are work in progress. These features will be added soon (in the coming days)!
 
-
-
 ```scheme
-; --------- CTL IN MM2 ---------
-
-; --- Kripke Model (replace by your own model if desired)---
+;==========================================================
+;               KRIPKE MODEL AND STATEMENTS
+;==========================================================
+;----------------------------------------------------------
+; 1. ROCKET DOMAIN KRIPKE MODEL
+;----------------------------------------------------------
 (t 1 1) (t 1 2) (t 1 5) (t 1 6)
 (t 2 2) (t 2 3) (t 2 6)
 (t 3 3) (t 3 4)
@@ -67,164 +68,362 @@ Both of the above limitations are work in progress. These features will be added
 (eval 12 roP) (eval 12 fuelOK) (eval 12 caP)
 
 
-; --- CTL statements to check + dependency graph (replace by own dependency graphs if desired)---
-
-(todo 1 (caR))			    ; 5, 6, 7, 8
-(todo 1 (fuelOK))		    ; 2, 4, 6, 8, 10, 12
-(todo 1 (roL))			    ; 1, 2, 5, 6, 9, 10
-(todo 1 (caL))			    ; 1, 2, 3, 4
-
-; -- example not
-(todo 2 (¬ (caR)))		    ; 1, 2, 3, 4, 9, 10, 11, 12
-
-; -- example and
-(todo 3 ((caR) ∧ (fuelOK)))	; 6, 8
-
-; -- example EX
-(todo 4 (EX(caR)))		    ; 1, 2, 5, 6, 7, 8, 11, 12
-
-; -- example EU
-(todo 5 ((fuelOK) EU (caR)))	; 2, 5, 6, 7, 8, 12
-(todo 5 ((caR) EU (caL)))	; 1, 2, 3, 4, 5, 6, 7, 8
-
-; -- example EG 
-(todo 6 (EG(fuelOK)))		; 2, 4, 6, 8, 10, 12
-
-; -- more interesting EG 
-(todo 7 (EG(roL)))		    ; 1, 2, 5, 6, 9, 10
+;----------------------------------------------------------
+; CTL STATEMENTS TO CHECK
+;----------------------------------------------------------
+(to_check ((fuelOK) EU ((caR) & (EX(caP)))))    ; 2, 6, 7, 8, 12
+(to_check (AG((~(fuelOK)) -> (EF(fuelOK)))))    ; all
 
 
-; -- bigger example
-; AG(roL ∨ caL) === ¬E[true U (¬roL∧¬caL)]
+```
 
-(todo 8 (¬ (roL)))				; 3, 4, 7, 8, 11, 12
-(todo 8 (¬ (caL)))				; 5, 6, 7, 8, 9, 10, 11, 12
-(todo 9 ((¬ (roL))∧(¬(caL))))			; 7, 8, 11, 12
-(todo 10 ((true) EU ((¬ (roL))∧(¬(caL)))))	; all
-(todo 11 (¬((true) EU ((¬ (roL))∧(¬(caL))))))	; none
-
-
-;-------------------------------
-; --- CTL model checker code ---
-;-------------------------------
-; add true
-(exec (0 0) (, (eval $s $_)) (, (true (true) $s)))
+```scheme
+;==========================================================
+;                   CTL MODEL CHECKING
+;==========================================================
+; By Anneline Daggelinckx
 
 
-; add execution statements depending on the todos
-(exec (0 0)
-	(, (todo $x ($φ)) ((check ($φ) $x) $ps $ts))
-	(O (+ (exec ($x 0) $ps $ts)) (- (todo $x ($φ))))
+; Overview of the code
+; 1. Arithmetic Operations                                  (data)
+; 2. Preprocessing: build a dependency graph of todos       (exec (0 ...))
+; 3. Unfold derived CTL operators into basic-operator todos (exec (1 ...))
+; 4. Generate execution statements from todos using CTL operator algorithms    (exec (2 ...))
+; 5. CTL operator model-checking algorithms                 (data)
+
+
+;----------------------------------------------------------
+; 1. ARITHMETIC OPERATIONS
+;----------------------------------------------------------
+
+(succ 0 1) (succ 1 2) (succ 2 3) (succ 3 4) (succ 4 5) (succ 5 6) (succ 6 7) (succ 7 8) (succ 8 9) (succ 9 10) (succ 10 11)
+(succ 11 12) (succ 12 13) (succ 13 14) (succ 14 15) (succ 15 16) (succ 16 17) (succ 17 18) (succ 18 19) (succ 19 20)
+
+
+(arith (1 - 0 = 1)) (arith (1 - 1 = 0))
+(arith (2 - 0 = 2)) (arith (2 - 1 = 1)) (arith (2 - 2 = 0))
+(arith (3 - 0 = 3)) (arith (3 - 1 = 2)) (arith (3 - 2 = 1)) (arith (3 - 3 = 0))
+(arith (4 - 0 = 4)) (arith (4 - 1 = 3)) (arith (4 - 2 = 2)) (arith (4 - 3 = 1)) (arith (4 - 4 = 0))
+(arith (5 - 0 = 5)) (arith (5 - 1 = 4)) (arith (5 - 2 = 3)) (arith (5 - 3 = 2)) (arith (5 - 4 = 1)) (arith (5 - 5 = 0))
+(arith (6 - 0 = 6)) (arith (6 - 1 = 5)) (arith (6 - 2 = 4)) (arith (6 - 3 = 3)) (arith (6 - 4 = 2)) (arith (6 - 5 = 1)) (arith (6 - 6 = 0))
+(arith (7 - 0 = 7)) (arith (7 - 1 = 6)) (arith (7 - 2 = 5)) (arith (7 - 3 = 4)) (arith (7 - 4 = 3)) (arith (7 - 5 = 2)) (arith (7 - 6 = 1)) (arith (7 - 7 = 0))
+(arith (8 - 0 = 8)) (arith (8 - 1 = 7)) (arith (8 - 2 = 6)) (arith (8 - 3 = 5)) (arith (8 - 4 = 4)) (arith (8 - 5 = 3)) (arith (8 - 6 = 2)) (arith (8 - 7 = 1)) (arith (8 - 8 = 0))
+(arith (9 - 0 = 9)) (arith (9 - 1 = 8)) (arith (9 - 2 = 7)) (arith (9 - 3 = 6)) (arith (9 - 4 = 5)) (arith (9 - 5 = 4)) (arith (9 - 6 = 3)) (arith (9 - 7 = 2)) (arith (9 - 8 = 1)) (arith (9 - 9 = 0))
+(arith (10 - 0 = 10)) (arith (10 - 1 = 9)) (arith (10 - 2 = 8)) (arith (10 - 3 = 7)) (arith (10 - 4 = 6)) (arith (10 - 5 = 5)) (arith (10 - 6 = 4)) (arith (10 - 7 = 3)) (arith (10 - 8 = 2)) (arith (10 - 9 = 1)) (arith (10 - 10 = 0))
+
+
+;----------------------------------------------------------
+; 2. PREPROCESSING
+; Number each layer of the CTL formula so we can work inside → outside.
+; Example: model check ((fuelOK) EU (~caR))
+;   (todo (0 0) (caR))
+;   (todo (1 0) (fuelOK))
+;   (todo (1 0) (~(caR)))
+;   (todo (2 0) ((fuelOK) EU (~(caR))))
+;----------------------------------------------------------
+; 2.0 Initialize dependency graph               (wanted ...)
+; 2.1 Expand dependency graph iteratively       (wanted ...)
+; 2.2 Count the number of layers of the dependency graph    (total ...)
+; 2.3 Turn the dependency graph upside down because we want to work inside → outside (todo ...)
+;----------------------------------------------------------
+
+
+; initialize dependency graph
+; (to_check ((fuelOK) EU (~(caR)))) -> (wanted 1 ((fuelOK) EU (~(caR))))
+(exec (0 0 0 0) (, (to_check $f)) (, (wanted 1 $f)))
+
+; (wanted 1 ((fuelOK) EU (~(caR))))
+;          |
+;          v
+; (wanted 1 ((fuelOK) EU (~(caR))))
+; (wanted 2 (fuelOK)) (wanted 2 (~(caR)))
+; (wanted 3 (caR))
+(exec (0 1 0 1)     ; iterative exec statement
+	(, (exec (0 1 0 $d) $ps $ts) (succ $d $e) (wanted $d $_))
+	(,
+		(exec (0 0 0 0) (, (wanted $d ($o $x))) (, (wanted $e $x)))
+		(exec (0 0 0 0) (, (wanted $d ($x $o $y))) (, (wanted $e $x) (wanted $e $y)))
+		(exec (0 0 0 $e) $ps $ts)
+	)
+)
+
+; count the number of layers such that we can use it to turn the graph upside down
+(exec (0 2 0 0)
+	(, (wanted $i $_))
+	(O (count (total $c) $c $i))
+)
+
+; Re-index layers so evaluation proceeds inside → outside
+; Use tuples such that we can insert todos when unfolding derived operators
+; (wanted 1 ((fuelOK) EU (~(caR))))
+; (wanted 2 (fuelOK)) (wanted 2 (~(caR)))
+; (wanted 3 (caR))
+;           |
+;           v
+; (todo (0 0) (caR))
+; (todo (1 0) (fuelOK)) (todo (1 0) (~(caR)))
+; (todo (2 0) ((fuelOK) EU (~(caR))))
+(exec (0 3 0 0)
+	(, (wanted $i $p) (total $t) (arith ($t - $i = $j)))
+	(O (+ (todo ($j 0) $p)) (- (wanted $i $p)) (- (total $t)))
 )
 
 
-(exec (0 0)
-	(, (todo $x ($o $φ)) ((check ($o $φ) $x) $ps $ts))
-	(O (+ (exec ($x 0) $ps $ts)) (- (todo $x ($o $φ))))
+;----------------------------------------------------------
+; 3. UNFOLD DERIVED CTL OPERATORS INTO BASIC OPERATORS
+; Example:
+;   (todo (5 0) (AX(p)))
+;           |
+;           v
+;   (todo (5 0) (~p))
+;   (todo (5 1) (EX(~p)))
+;   (todo (5 2) (~(EX(~p))))
+;   (todo (5 3) (AX(p)))
+;----------------------------------------------------------
+
+; p -> q ≡ (~p) v q
+(exec (1 0 0 0)
+    (,
+        (todo ($x1 $x2) ($p -> $q))
+        (succ $x2 $x21)
+		(succ $x21 $x22)
+		(succ $x22 $x23)
+    )
+    (O
+        (+ (todo ($x1 $x21) (~ $p)))
+        (+ (todo ($x1 $x22) ((~ $p) v $q)))
+        (- (todo ($x1 $x2) ($p -> $q)))
+        (+ (todo ($x1 $x23) ($p -> $q)))
+    )
 )
 
-(exec (0 0)
-	(, (todo $x ($φ1 $o $φ2)) ((check ($φ1 $o $φ2) $x) $ps $ts))
-	(O (+ (exec ($x 0) $ps $ts)) (- (todo $x ($φ1 $o $φ2))))
+; EF(p) ≡ E[true U p]
+(exec (1 0 0 0) (, (todo ($x1 0) (EF $p)))
+	(O
+		(+ (todo ($x1 0) ((true) EU $p)))
+		(- (todo ($x1 0) (EF $p)))
+		(+ (todo ($x1 1) (EF $p)))
+	)
 )
 
-; operator checks
-
-
-; -- proposition --
-; Sat(p)={s∣p∈eval(s)}
-
-((check ($φ) $x)
-	(, (eval $s $φ))
-	(, (true ($φ) $s))
-)
-
-; -- negation --
-; Sat(¬ψ)=S∖Sat(ψ)
-
-((check (¬ $φ) $x)
-	(, (eval $s1 $_) (true $φ  $s2))
-	(O 
-		(+ (true (¬ $φ) $s1))
-		(- (true (¬ $φ) $s2))
+; AX(p) ≡ ~(EX(~p))
+(exec (1 0 0 0)
+	(,
+		(todo ($x1 $x2) (AX $p))
+		(succ $x2 $x21)
+		(succ $x21 $x22)
+		(succ $x22 $x23)
+	)
+	(O
+		(- (todo ($x1 $x2) (AX $p)))
+		(+ (todo ($x1 $x2) (~ $p)))
+		(+ (todo ($x1 $x21) (EX(~ $p))))
+		(+ (todo ($x1 $x22) (~ (EX(~ $p)))))
+		(+ (todo ($x1 $x23) (AX $p)))
 	)
 )
 
 
-; -- conjunction --
-; Sat(ψ1∧ψ2)=Sat(ψ1)∩Sat(ψ2)
+; AF(p) ≡ ~(EG(~p))
+(exec (1 0 0 0)
+	(,
+		(todo ($x1 $x2) (AF $p))
+		(succ $x2 $x21)
+		(succ $x21 $x22)
+		(succ $x22 $x23)
+	)
+	(O
+		(- (todo ($x1 $x2) (AF $p)))
+		(+ (todo ($x1 $x2) (~ $p)))
+		(+ (todo ($x1 $x21) (EG(~ $p))))
+		(+ (todo ($x1 $x22) (~ (EG(~ $p)))))
+		(+ (todo ($x1 $x23) (AF $p)))
+	)
+)
 
-((check ($φ1 ∧ $φ2) $x)
-	(, (true $φ1 $s) (true $φ2 $s))
-	(, (true ($φ1 ∧ $φ2) $s))
+; AG(p) ≡ ~E[trueU~p]
+(exec (1 0 0 0)
+	(,
+		(todo ($x1 $x2) (AG $p))
+		(succ $x2 $x21)
+		(succ $x21 $x22)
+		(succ $x22 $x23)
+	)
+	(O
+		(- (todo ($x1 $x2) (AG $p)))
+		(+ (todo ($x1 $x2) (~ $p)))
+		(+ (todo ($x1 $x21) ((true) EU (~ $p))))
+		(+ (todo ($x1 $x22) (~ ((true) EU (~ $p)))))
+		(+ (todo ($x1 $x23) (AG $p)))
+	)
 )
 
 
-; -- EX --
-;Sat(EXψ)={s1∣∃s2:(s1,s2)∈R∧s2∈Sat(ψ)}
+; A[pUq] ≡ ~E[~qU((~p)&(~q))]&(~EG(~q))
+(exec (1 0 0 0)
+	(,
+		(todo ($x1 $x2) ($p AU $q))
+		(succ $x2 $x21)
+		(succ $x21 $x22)
+		(succ $x22 $x23)
+		(succ $x23 $x24)
+		(succ $x24 $x25)
+	)
+	(O
+		(- (todo ($x1 $x2) ($p AU $q)))
+		(+ (todo ($x1 $x2) (~ $p)))
+		(+ (todo ($x1 $x2) (~ $q)))
+		(+ (todo ($x1 $x21) ((~ $p)&(~ $q))))
+		(+ (todo ($x1 $x21) (EG(~ $q))))
+		(+ (todo ($x1 $x22) ((~q) EU ((~ p)&(~ q)))))
+		(+ (todo ($x1 $x22) (~ (EG(~ $q)))))
+		(+ (todo ($x1 $x23) (~ ((~$q) EU ((~ $p)&(~ $q))))))
+		(+ (todo ($x1 $x24) ((~ ((~$q) EU ((~ $p)&(~ $q)))) & (~ (EG(~ $q))))))
+		(+ (todo ($x1 $x25) ($p AU $q)))
+	)
+)
 
-((check (EX $φ) $x)
-	(, (t $s1 $s2) (true $φ $s2))
-	(, (true (EX $φ) $s1))
+;----------------------------------------------------------
+; 4. TURN TODOS INTO EXEC STATEMENTS
+; Generate execution statements from todos using the (check ...) statements from section 5
+;----------------------------------------------------------
+
+; in all states true is true
+(exec (2 0 0 0) (, (eval $s $_)) (, (true (true) $s)))
+
+; propositions
+(exec (2 0 0 0)
+	(, (todo ($x1 $x2) ($p)) ((check ($p) ($x1 $x2)) $ps $ts))
+	(O (+ (exec (3 $x1 $x2 0) $ps $ts)) (- (todo ($x1 $x2) ($p))))
+)
+
+; unary operators
+(exec (2 0 0 0)
+	(, (todo ($x1 $x2) ($o $p)) ((check ($o $p) ($x1 $x2)) $ps $ts))
+	(O (+ (exec (3 $x1 $x2 0) $ps $ts)) (- (todo ($x1 $x2) ($o $p))))
+)
+
+; binary operators
+(exec (2 0 0 0)
+	(, (todo ($x1 $x2) ($p1 $o $p2)) ((check ($p1 $o $p2) ($x1 $x2)) $ps $ts))
+	(O (+ (exec (3 $x1 $x2 0) $ps $ts)) (- (todo ($x1 $x2) ($p1 $o $p2))))
 )
 
 
-; -- EU -- 
-; iterative process!
-; W0=Sat(φ2)
-; W(i+1)=Wi∪{s∣s∈Sat(φ1)∧∃s′∈Wi:(s,s′)∈R}
+;----------------------------------------------------------
+; 5. CTL OPERATOR MODEL-CHECKING ALGORITHMS
+;----------------------------------------------------------
+; 5.1 Basic operators
+; 5.2 Derived operators
+;----------------------------------------------------------
+
+
+;-- BASIC OPERATORS --------------------------------------
+
+; PROPOSITION
+; Sat(p)={s∣p∈eval(s)}
+
+((check ($p) $x)
+	(, (eval $s $p))
+	(, (true ($p) $s))
+)
+
+; NEGATION
+; Sat(~ψ)=S∖Sat(ψ)
+
+((check (~ $p) ($x1 $x2))
+	(, (eval $s1 $_))
+	(O
+		(+ (true (~ $p) $s1))
+		(+ (exec (3 0 0 0)      ; Ensure removal of invalidated states takes priority
+			(, (true $p $s2))
+			(O (- (true (~ $p) $s2))))
+		)
+	)
+)
+
+
+; CONJUNCTION
+; Sat(ψ1&ψ2)=Sat(ψ1)∩Sat(ψ2)
+
+((check ($p1 & $p2) $x)
+	(, (true $p1 $s) (true $p2 $s))
+	(, (true ($p1 & $p2) $s))
+)
+
+
+; DISJUNCTION
+; (this is strictly speaking not a basic operator, but easy to define)
+((check ($p1 v $p2) ($x1 $x2))
+	(, (true $p1 $s1) (true $p2 $s2))
+	(, (true ($p1 v $p2) $s1) (true ($p1 v $p2) $s2))
+)
+
+
+; EX
+; Sat(EXψ)={s1∣∃s2:(s1,s2)∈R&s2∈Sat(ψ)}
+
+((check (EX $p) $x)
+	(, (t $s1 $s2) (true $p $s2))
+	(, (true (EX $p) $s1))
+)
+
+
+; EU
+; Least fixpoint computation:
+;   W0 = Sat(p2)
+;   W(i+1) = Wi ∪ { s | s ∈ Sat(p1) ∧ ∃s' ∈ Wi : (s,s') ∈ R }
+; Stops when no new states are added.
 
 
 ; iteration stop criterion -> no new states added!
 
-
-((check ($φ1 EU $φ2) $x)
-	(, (true $φ2 $t))
-	(, 
-		(true ($φ1 EU $φ2) $t)
-		(new ($φ1 EU $φ2) $t)
-		(exec ($x 1)
-			(, 
-				(exec ($x 1) $ps $ts) 
-				(true $φ1 $s) (t $s $sp) (true ($φ1 EU $φ2) $sp) 
-				(true ($φ1 EU $φ2) $v) (new ($φ1 EU $φ2) $_))
+((check ($p1 EU $p2) ($x1 $x2))
+	(, (true $p2 $t))
+	(,
+		(true ($p1 EU $p2) $t)
+		(new ($p1 EU $p2) $t)
+		(exec (3 $x1 $x2 1)
+			(,
+				(exec (3 $x1 $x2 1) $ps $ts)
+				(true $p1 $s) (t $s $sp) (true ($p1 EU $p2) $sp)
+				(true ($p1 EU $p2) $v) (new ($p1 EU $p2) $_))
 			(O
-				(+ (true ($φ1 EU $φ2) $s))
-				(+ (new ($φ1 EU $φ2) $s))
-				(- (new ($φ1 EU $φ2) $v))
-				(+ (exec ($x 1) $ps $ts))	
+				(+ (true ($p1 EU $p2) $s))
+				(+ (new ($p1 EU $p2) $s))
+				(- (new ($p1 EU $p2) $v))
+				(+ (exec (3 $x1 $x2 1) $ps $ts))
 			)
 		)
 	)
 )
 
 
-; -- EG --
+; EG
 ; W0=Sat(ψ)
 ; W(i+1)={s∈Wi∣∃s′∈Wi:(s,s′)∈R}
 
-
-((check (EG $φ) $x)
-	(, (true $φ $t))
-	(, 
+((check (EG $p) ($x1 $x2))
+	(, (true $p $t))
+	(,
 		(Q1 $t) (WIP)
-		(exec ($x 3) ;iterative exec
-			(, (exec ($x 3) $ps $ts) (WIP) ((EG iter (step $i)) $psi $tsi))
-			(, 
-				(exec ($x $i) $psi $tsi)
-				(exec ($x 3) $ps $ts)
+		(exec (3 $x1 $x2 3) ;iterative exec
+			(, (exec (3 $x1 $x2 3) $ps $ts) (WIP) ((EG iter (step $i)) $psi $tsi))
+			(,
+				(exec (3 $x1 $x2 $i) $psi $tsi)
+				(exec (3 $x1 $x2 3) $ps $ts)
 			)
 		)
-		(exec ($x 4)
+		(exec (3 $x1 $x2 4)
 			(, (Q1 $s))
-			(O (+ (true (EG $φ) $s)) (- (Q1 $s)))
+			(O (+ (true (EG $p) $s)) (- (Q1 $s)))
 		)
 	)
 )
 
 ((EG iter (step 1))
 	(, (t $s $sp) (Q1 $sp) (Q1 $s) (Q1 $v))
-	(O 
+	(O
 		(+(to delete $v))
 		(-(to delete $s))
 		(- (WIP))
@@ -236,6 +435,47 @@ Both of the above limitations are work in progress. These features will be added
 	(O (- (Q1 $s)) (- (to delete $s)) (+ (WIP)))
 )
 
+;-- Derived operators -------------------------------------
+; p -> q ≡ ~p v q
+((check ($p -> $q) ($x1 $x2))
+	(, (true ((~ $p) v $q) $s))
+	(, (true ($p -> $q) $s))
+)
+
+
+; EFp≡E[true U p]
+((check (EF $p) ($x1 $x2))
+	(, (true ((true) EU $p) $s))
+	(, (true (EF $p) $s))
+)
+
+; -> AX(p)≡~(EX(~p))
+((check (AX $p) ($x1 $x2))
+	(, (true (~ (EX(~ $p))) $s))
+	(, (true (AX $p) $s))
+)
+
+
+; -> AFp≡~(EG(~p))
+((check (AF $p) ($x1 $x2))
+	(, (true (~ (EG(~ $p))) $s))
+	(, (true (AF $p) $s))
+)
+
+; -> AGp≡~E[trueU~p]
+((check (AG $p) ($x1 $x2))
+	(, (true (~ ((true) EU (~ $p))) $s))
+	(, (true (AG $p) $s))
+)
+
+
+; A[p1Up2]≡ ~E[~p2U(~p1&~p2)]&~EG~p2
+((check ($p AU $q) ($x1 $x2))
+	(, (true ((~ ((~$q) EU ((~ $p)&(~ $q)))) & (~ (EG(~ $q)))) $s))
+	(, (true ($p AU $q) $s))
+)
+
+
 ```
 
 
@@ -243,14 +483,88 @@ Both of the above limitations are work in progress. These features will be added
 <summary>Full program output</summary>
 
 ```scheme
+(arith (1 - 0 = 1))
+(arith (1 - 1 = 0))
+(arith (2 - 0 = 2))
+(arith (2 - 1 = 1))
+(arith (2 - 2 = 0))
+(arith (3 - 0 = 3))
+(arith (3 - 1 = 2))
+(arith (3 - 2 = 1))
+(arith (3 - 3 = 0))
+(arith (4 - 0 = 4))
+(arith (4 - 1 = 3))
+(arith (4 - 2 = 2))
+(arith (4 - 3 = 1))
+(arith (4 - 4 = 0))
+(arith (5 - 0 = 5))
+(arith (5 - 1 = 4))
+(arith (5 - 2 = 3))
+(arith (5 - 3 = 2))
+(arith (5 - 4 = 1))
+(arith (5 - 5 = 0))
+(arith (6 - 0 = 6))
+(arith (6 - 1 = 5))
+(arith (6 - 2 = 4))
+(arith (6 - 3 = 3))
+(arith (6 - 4 = 2))
+(arith (6 - 5 = 1))
+(arith (6 - 6 = 0))
+(arith (7 - 0 = 7))
+(arith (7 - 1 = 6))
+(arith (7 - 2 = 5))
+(arith (7 - 3 = 4))
+(arith (7 - 4 = 3))
+(arith (7 - 5 = 2))
+(arith (7 - 6 = 1))
+(arith (7 - 7 = 0))
+(arith (8 - 0 = 8))
+(arith (8 - 1 = 7))
+(arith (8 - 2 = 6))
+(arith (8 - 3 = 5))
+(arith (8 - 4 = 4))
+(arith (8 - 5 = 3))
+(arith (8 - 6 = 2))
+(arith (8 - 7 = 1))
+(arith (8 - 8 = 0))
+(arith (9 - 0 = 9))
+(arith (9 - 1 = 8))
+(arith (9 - 2 = 7))
+(arith (9 - 3 = 6))
+(arith (9 - 4 = 5))
+(arith (9 - 5 = 4))
+(arith (9 - 6 = 3))
+(arith (9 - 7 = 2))
+(arith (9 - 8 = 1))
+(arith (9 - 9 = 0))
+(arith (10 - 0 = 10))
+(arith (10 - 1 = 9))
+(arith (10 - 2 = 8))
+(arith (10 - 3 = 7))
+(arith (10 - 4 = 6))
+(arith (10 - 5 = 5))
+(arith (10 - 6 = 4))
+(arith (10 - 7 = 3))
+(arith (10 - 8 = 2))
+(arith (10 - 9 = 1))
+(arith (10 - 10 = 0))
+(to_check (AG ((~ (fuelOK)) -> (EF (fuelOK)))))
+(to_check ((fuelOK) EU ((caR) & (EX (caP)))))
 ((EG iter (step 1)) (, (t $a $b) (Q1 $b) (Q1 $a) (Q1 $c)) (O (+ (to delete $c)) (- (to delete $a)) (- (WIP))))
 ((EG iter (step 2)) (, (to delete $a)) (O (- (Q1 $a)) (- (to delete $a)) (+ (WIP))))
 ((check ($a) $b) (, (eval $c $a)) (, (true ($a) $c)))
-((check (EG $a) $b) (, (true $a $c)) (, (Q1 $c) (WIP) (exec ($b 3) (, (exec ($b 3) $d $e) (WIP) ((EG iter (step $f)) $g $h)) (, (exec ($b $f) $g $h) (exec ($b 3) $d $e))) (exec ($b 4) (, (Q1 $i)) (O (+ (true (EG $a) $i)) (- (Q1 $i))))))
+((check (~ $a) ($b $c)) (, (eval $d $e)) (O (+ (true (~ $a) $d)) (+ (exec (3 0 0 0) (, (true $a $f)) (O (- (true (~ $a) $f)))))))
+((check (AF $a) ($b $c)) (, (true (~ (EG (~ $a))) $d)) (, (true (AF $a) $d)))
+((check (AG $a) ($b $c)) (, (true (~ ((true) EU (~ $a))) $d)) (, (true (AG $a) $d)))
+((check (AX $a) ($b $c)) (, (true (~ (EX (~ $a))) $d)) (, (true (AX $a) $d)))
+((check (EF $a) ($b $c)) (, (true ((true) EU $a) $d)) (, (true (EF $a) $d)))
+((check (EG $a) ($b $c)) (, (true $a $d)) (, (Q1 $d) (WIP) (exec (3 $b $c 3) (, (exec (3 $b $c 3) $e $f) (WIP) ((EG iter (step $g)) $h $i)) (, (exec (3 $b $c $g) $h $i) (exec (3 $b $c 3) $e $f))) (exec (3 $b $c 4) (, (Q1 $j)) (O (+ (true (EG $a) $j)) (- (Q1 $j))))))
 ((check (EX $a) $b) (, (t $c $d) (true $a $d)) (, (true (EX $a) $c)))
-((check (¬ $a) $b) (, (eval $c $d) (true $a $e)) (O (+ (true (¬ $a) $c)) (- (true (¬ $a) $e))))
-((check ($a EU $b) $c) (, (true $b $d)) (, (true ($a EU $b) $d) (new ($a EU $b) $d) (exec ($c 1) (, (exec ($c 1) $e $f) (true $a $g) (t $g $h) (true ($a EU $b) $h) (true ($a EU $b) $i) (new ($a EU $b) $j)) (O (+ (true ($a EU $b) $g)) (+ (new ($a EU $b) $g)) (- (new ($a EU $b) $i)) (+ (exec ($c 1) $e $f))))))
-((check ($a ∧ $b) $c) (, (true $a $d) (true $b $d)) (, (true ($a ∧ $b) $d)))
+((check ($a & $b) $c) (, (true $a $d) (true $b $d)) (, (true ($a & $b) $d)))
+((check ($a v $b) ($c $d)) (, (true $a $e) (true $b $f)) (, (true ($a v $b) $e) (true ($a v $b) $f)))
+((check ($a -> $b) ($c $d)) (, (true ((~ $a) v $b) $e)) (, (true ($a -> $b) $e)))
+((check ($a AU $b) ($c $d)) (, (true ((~ ((~$q) EU ((~ $a) & (~ $b)))) & (~ (EG (~ $b)))) $e)) (, (true ($a AU $b) $e)))
+((check ($a EU $b) ($c $d)) (, (true $b $e)) (, (true ($a EU $b) $e) (new ($a EU $b) $e) (exec (3 $c $d 1) (, (exec (3 $c $d 1) $f $g) (true $a $h) (t $h $i) (true ($a EU $b) $i) (true ($a EU $b) $j) (new ($a EU $b) $x10)) (O (+ (true ($a EU $b) $h)) (+ (new ($a EU $b) $h)) (- (new ($a EU $b) $j)) (+ (exec (3 $c $d 1) $f $g))))))
 (t 1 1)
 (t 1 2)
 (t 1 5)
@@ -323,20 +637,34 @@ Both of the above limitations are work in progress. These features will be added
 (eval 12 caP)
 (eval 12 roP)
 (eval 12 fuelOK)
-(true (caL) 1)
-(true (caL) 2)
-(true (caL) 3)
-(true (caL) 4)
+(succ 0 1)
+(succ 1 2)
+(succ 2 3)
+(succ 3 4)
+(succ 4 5)
+(succ 5 6)
+(succ 6 7)
+(succ 7 8)
+(succ 8 9)
+(succ 9 10)
+(succ 10 11)
+(succ 11 12)
+(succ 12 13)
+(succ 13 14)
+(succ 14 15)
+(succ 15 16)
+(succ 16 17)
+(succ 17 18)
+(succ 18 19)
+(succ 19 20)
+(true (caP) 9)
+(true (caP) 10)
+(true (caP) 11)
+(true (caP) 12)
 (true (caR) 5)
 (true (caR) 6)
 (true (caR) 7)
 (true (caR) 8)
-(true (roL) 1)
-(true (roL) 2)
-(true (roL) 5)
-(true (roL) 6)
-(true (roL) 9)
-(true (roL) 10)
 (true (true) 1)
 (true (true) 2)
 (true (true) 3)
@@ -355,80 +683,104 @@ Both of the above limitations are work in progress. These features will be added
 (true (fuelOK) 8)
 (true (fuelOK) 10)
 (true (fuelOK) 12)
-(true (EG (roL)) 1)
-(true (EG (roL)) 2)
-(true (EG (roL)) 5)
-(true (EG (roL)) 6)
-(true (EG (roL)) 9)
-(true (EG (roL)) 10)
-(true (EG (fuelOK)) 2)
-(true (EG (fuelOK)) 4)
-(true (EG (fuelOK)) 6)
-(true (EG (fuelOK)) 8)
-(true (EG (fuelOK)) 10)
-(true (EG (fuelOK)) 12)
-(true (EX (caR)) 1)
-(true (EX (caR)) 2)
-(true (EX (caR)) 5)
-(true (EX (caR)) 6)
-(true (EX (caR)) 7)
-(true (EX (caR)) 8)
-(true (EX (caR)) 11)
-(true (EX (caR)) 12)
-(true (¬ (caL)) 5)
-(true (¬ (caL)) 6)
-(true (¬ (caL)) 7)
-(true (¬ (caL)) 8)
-(true (¬ (caL)) 9)
-(true (¬ (caL)) 10)
-(true (¬ (caL)) 11)
-(true (¬ (caL)) 12)
-(true (¬ (caR)) 1)
-(true (¬ (caR)) 2)
-(true (¬ (caR)) 3)
-(true (¬ (caR)) 4)
-(true (¬ (caR)) 9)
-(true (¬ (caR)) 10)
-(true (¬ (caR)) 11)
-(true (¬ (caR)) 12)
-(true (¬ (roL)) 3)
-(true (¬ (roL)) 4)
-(true (¬ (roL)) 7)
-(true (¬ (roL)) 8)
-(true (¬ (roL)) 11)
-(true (¬ (roL)) 12)
-(true ((caR) EU (caL)) 1)
-(true ((caR) EU (caL)) 2)
-(true ((caR) EU (caL)) 3)
-(true ((caR) EU (caL)) 4)
-(true ((caR) EU (caL)) 5)
-(true ((caR) EU (caL)) 6)
-(true ((caR) EU (caL)) 7)
-(true ((caR) EU (caL)) 8)
-(true ((caR) ∧ (fuelOK)) 6)
-(true ((caR) ∧ (fuelOK)) 8)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 1)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 2)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 3)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 4)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 5)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 6)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 7)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 8)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 9)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 10)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 11)
-(true ((true) EU ((¬ (roL)) ∧ (¬ (caL)))) 12)
-(true ((fuelOK) EU (caR)) 2)
-(true ((fuelOK) EU (caR)) 5)
-(true ((fuelOK) EU (caR)) 6)
-(true ((fuelOK) EU (caR)) 7)
-(true ((fuelOK) EU (caR)) 8)
-(true ((fuelOK) EU (caR)) 12)
-(true ((¬ (roL)) ∧ (¬ (caL))) 7)
-(true ((¬ (roL)) ∧ (¬ (caL))) 8)
-(true ((¬ (roL)) ∧ (¬ (caL))) 11)
-(true ((¬ (roL)) ∧ (¬ (caL))) 12)
+(true (~ (fuelOK)) 1)
+(true (~ (fuelOK)) 3)
+(true (~ (fuelOK)) 5)
+(true (~ (fuelOK)) 7)
+(true (~ (fuelOK)) 9)
+(true (~ (fuelOK)) 11)
+(true (~ (~ (fuelOK))) 2)
+(true (~ (~ (fuelOK))) 4)
+(true (~ (~ (fuelOK))) 6)
+(true (~ (~ (fuelOK))) 8)
+(true (~ (~ (fuelOK))) 10)
+(true (~ (~ (fuelOK))) 12)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 1)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 2)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 3)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 4)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 5)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 6)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 7)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 8)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 9)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 10)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 11)
+(true (~ ((true) EU (~ ((~ (fuelOK)) -> (EF (fuelOK)))))) 12)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 1)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 2)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 3)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 4)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 5)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 6)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 7)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 8)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 9)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 10)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 11)
+(true (AG ((~ (fuelOK)) -> (EF (fuelOK)))) 12)
+(true (EF (fuelOK)) 1)
+(true (EF (fuelOK)) 2)
+(true (EF (fuelOK)) 3)
+(true (EF (fuelOK)) 4)
+(true (EF (fuelOK)) 5)
+(true (EF (fuelOK)) 6)
+(true (EF (fuelOK)) 7)
+(true (EF (fuelOK)) 8)
+(true (EF (fuelOK)) 9)
+(true (EF (fuelOK)) 10)
+(true (EF (fuelOK)) 11)
+(true (EF (fuelOK)) 12)
+(true (EX (caP)) 7)
+(true (EX (caP)) 8)
+(true (EX (caP)) 9)
+(true (EX (caP)) 10)
+(true (EX (caP)) 11)
+(true (EX (caP)) 12)
+(true ((caR) & (EX (caP))) 7)
+(true ((caR) & (EX (caP))) 8)
+(true ((true) EU (fuelOK)) 1)
+(true ((true) EU (fuelOK)) 2)
+(true ((true) EU (fuelOK)) 3)
+(true ((true) EU (fuelOK)) 4)
+(true ((true) EU (fuelOK)) 5)
+(true ((true) EU (fuelOK)) 6)
+(true ((true) EU (fuelOK)) 7)
+(true ((true) EU (fuelOK)) 8)
+(true ((true) EU (fuelOK)) 9)
+(true ((true) EU (fuelOK)) 10)
+(true ((true) EU (fuelOK)) 11)
+(true ((true) EU (fuelOK)) 12)
+(true ((fuelOK) EU ((caR) & (EX (caP)))) 2)
+(true ((fuelOK) EU ((caR) & (EX (caP)))) 6)
+(true ((fuelOK) EU ((caR) & (EX (caP)))) 7)
+(true ((fuelOK) EU ((caR) & (EX (caP)))) 8)
+(true ((fuelOK) EU ((caR) & (EX (caP)))) 12)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 1)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 2)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 3)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 4)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 5)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 6)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 7)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 8)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 9)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 10)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 11)
+(true ((~ (fuelOK)) -> (EF (fuelOK))) 12)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 1)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 2)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 3)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 4)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 5)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 6)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 7)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 8)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 9)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 10)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 11)
+(true ((~ (~ (fuelOK))) v (EF (fuelOK))) 12)
+
 ```
 
 
