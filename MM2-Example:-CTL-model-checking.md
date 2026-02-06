@@ -4,35 +4,32 @@ We implement [Computation Tree Logic](https://en.wikipedia.org/wiki/Computation_
 To test the implementation, we use the rocket model from Wojciech Jamroga's [Logical Methods for Specification and Verification of Multi-Agent Systems](https://home.ipipan.waw.pl/w.jamroga/papers/jamroga15specifmas-published.pdf)
 (see p. 32 for a graphical representation of the model).
 
-This CTL checker also works on other models, so feel free to include your own model and CTL statements to check. 
+The CTL checker is not limited to this example: you can include your own transition system and CTL formulas to experiment with other models.
+
+To run the checker, concatenate the transition system definition and the CTL model-checking code, and execute them together.
+
+---
 
 
+We implement a minimal set of CTL operators and derive the remaining operators from this core fragment.
 
-Limitations/WIP:
-- At the moment, only a minimal set of CTL operators is implemented:
+- Minimal operator set:
   - atomic proposition
-  - negation
-  - conjunction
+  - negation (~)
+  - conjunction (&)
   - EX
   - EU
   - EG
-  
-  All other operations can be derived from these primitives:
-  - EFφ ≡ E[true U φ]
-  - AX(φ) ≡ ¬(EX(¬φ))
-  - AFφ ≡ ¬(EG(¬φ))
-  - AGφ ≡ ¬E[trueU¬φ]
-  - A[φ1Uφ2] ≡ ¬E[¬φ2U(¬φ1∧¬φ2)]∧¬EG¬φ2
 
-- Currently, users must manually construct a dependency graph for the CTL formula to be checked.
-  - e.g., for the formula (¬ (roL))∧(¬(caL)), the dependency graph must be written as:
-    - (todo 1 (roL))
-    - (todo 1 (caL))
-    - (todo 2 (¬ (roL)))
-    - (todo 2 (¬ (caL)))
-    - (todo 3 ((¬ (roL))∧(¬(caL))))
+All other CTL operators are derived from this core set (and are unfolded accordingly in the MM2 code):
 
-Both of the above limitations are work in progress. These features will be added soon (in the coming days)!
+- All other operations can be derived from these basic operators (which the MM2 code also does):
+  - p -> q ≡ ~p v q
+  - EF(p) ≡ E[true U p]
+  - AX(p) ≡ ~(EX(~p))
+  - AF(p) ≡ ~(EG(~p))
+  - AG(p) ≡ ~E[trueU~p]
+  - A[pUq] ≡ ~E[~qU(~p&~q)]&~EG~q
 
 ```scheme
 ;==========================================================
@@ -372,7 +369,7 @@ Both of the above limitations are work in progress. These features will be added
 ; EU
 ; Least fixpoint computation:
 ;   W0 = Sat(p2)
-;   W(i+1) = Wi ∪ { s | s ∈ Sat(p1) ∧ ∃s' ∈ Wi : (s,s') ∈ R }
+;   W(i+1) = Wi ∪ { s | s ∈ Sat(p1) & ∃s' ∈ Wi : (s,s') ∈ R }
 ; Stops when no new states are added.
 
 
