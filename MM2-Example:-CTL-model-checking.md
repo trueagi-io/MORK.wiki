@@ -369,7 +369,7 @@ All other CTL operators are derived from this core set (and are unfolded accordi
 ; EU
 ; Least fixpoint computation:
 ;   W0 = Sat(p2)
-;   W(i+1) = Wi ∪ { s | s ∈ Sat(p1) & ∃s' ∈ Wi : (s,s') ∈ R }
+;   W(i+1) = Wi ∪ { s | s ∈ Sat(p1) ∧ ∃s' ∈ Wi : (s,s') ∈ R }
 ; Stops when no new states are added.
 
 
@@ -403,33 +403,33 @@ All other CTL operators are derived from this core set (and are unfolded accordi
 ((check (EG $p) ($x1 $x2))
 	(, (true $p $t))
 	(,
-		(Q1 $t) (WIP)
+		(Q1 EG($p) $t) (WIP EG($p))
 		(exec (3 $x1 $x2 3) ;iterative exec
-			(, (exec (3 $x1 $x2 3) $ps $ts) (WIP) ((EG iter (step $i)) $psi $tsi))
+			(, (exec (3 $x1 $x2 3) $ps $ts) (WIP EG($p)) ((EG($p) iter (step $i)) $psi $tsi))
 			(,
 				(exec (3 $x1 $x2 $i) $psi $tsi)
 				(exec (3 $x1 $x2 3) $ps $ts)
 			)
 		)
 		(exec (3 $x1 $x2 4)
-			(, (Q1 $s))
-			(O (+ (true (EG $p) $s)) (- (Q1 $s)))
+			(, (Q1 EG($p) $s))
+			(O (+ (true (EG $p) $s)) (- (Q1 EG($p) $s)))
 		)
 	)
 )
 
-((EG iter (step 1))
-	(, (t $s $sp) (Q1 $sp) (Q1 $s) (Q1 $v))
+((EG($p) iter (step 1))
+	(, (t $s $sp) (Q1 EG($p) $sp) (Q1 EG($p) $s) (Q1 EG($p) $v))
 	(O
-		(+(to delete $v))
-		(-(to delete $s))
-		(- (WIP))
+		(+(to EG($p) delete $v))
+		(-(to EG($p) delete $s))
+		(- (WIP EG($p)))
 	)
 )
 
-((EG iter (step 2))
-	(, (to delete $s))
-	(O (- (Q1 $s)) (- (to delete $s)) (+ (WIP)))
+((EG($p) iter (step 2) $p)
+	(, (to delete EG($p) $s))
+	(O (- (Q1 EG($p) $s)) (- (to delete EG($p) $s)) (+ (WIP EG($p))))
 )
 
 ;-- Derived operators -------------------------------------
