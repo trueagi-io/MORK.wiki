@@ -24,12 +24,12 @@ We implement a minimal set of CTL operators and derive the remaining operators f
 All other CTL operators are derived from this core set (and are unfolded accordingly in the MM2 code):
 
 - All other operations can be derived from these basic operators (which the MM2 code also does):
-  - p -> q ≡ ~p v q
-  - EF(p) ≡ E[true U p]
-  - AX(p) ≡ ~(EX(~p))
-  - AF(p) ≡ ~(EG(~p))
-  - AG(p) ≡ ~E[trueU~p]
-  - A[pUq] ≡ ~E[~qU(~p&~q)]&~EG~q
+  - `p -> q ≡ ~p v q`
+  - `EF(p) ≡ E[true U p]`
+  - `AX(p) ≡ ~(EX(~p))`
+  - `AF(p) ≡ ~(EG(~p))`
+  - `AG(p) ≡ ~E[trueU~p]`
+  - `A[pUq] ≡ ~E[~qU(~p&~q)]&~EG~q`
 
 ```scheme
 ;==========================================================
