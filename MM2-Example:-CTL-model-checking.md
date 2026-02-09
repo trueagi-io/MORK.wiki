@@ -138,9 +138,9 @@ All other CTL operators are derived from this core set (and are unfolded accordi
 (exec (0 1 0 1)     ; iterative exec statement
 	(, (exec (0 1 0 $d) $ps $ts) (succ $d $e) (wanted $d $_))
 	(,
-		(exec (0 0 0 0) (, (wanted $d ($o $x))) (, (wanted $e $x)))
-		(exec (0 0 0 0) (, (wanted $d ($x $o $y))) (, (wanted $e $x) (wanted $e $y)))
-		(exec (0 0 0 $e) $ps $ts)
+		(exec (0 1 0 0) (, (wanted $d ($o $x))) (, (wanted $e $x)))
+		(exec (0 1 0 0) (, (wanted $d ($x $o $y))) (, (wanted $e $x) (wanted $e $y)))
+		(exec (0 1 0 $e) $ps $ts)
 	)
 )
 
