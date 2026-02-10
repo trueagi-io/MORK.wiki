@@ -401,35 +401,23 @@ All other CTL operators are derived from this core set (and are unfolded accordi
 ; W(i+1)={s∈Wi∣∃s′∈Wi:(s,s′)∈R}
 
 ((check (EG $p) ($x1 $x2))
-	(, (true $p $t))
+	(, $_)
 	(,
-		(Q1 EG($p) $t) (WIP EG($p))
-		(exec (3 $x1 $x2 3) ;iterative exec
-			(, (exec (3 $x1 $x2 3) $ps $ts) (WIP EG($p)) ((EG($p) iter (step $i)) $psi $tsi))
-			(,
-				(exec (3 $x1 $x2 $i) $psi $tsi)
-				(exec (3 $x1 $x2 3) $ps $ts)
-			)
-		)
-		(exec (3 $x1 $x2 4)
-			(, (Q1 EG($p) $s))
-			(O (+ (true (EG $p) $s)) (- (Q1 EG($p) $s)))
-		)
+		(WIP (EG $p))
+        (exec (3 $x1 0 0) (, (true $p $s)) (, (temp Z (EG $p) $s)))
+		(exec (3 $x1 1 Z)
+            (, (exec (3 $x1 1 $l) $ps $ts) (temp $l (EG $p) $s) (temp $l (EG $p) $t) (t $s $t) (WIP (EG $p)))
+            (,
+                (temp (S $l) (EG $p) $s)
+                (exec (3 $x1 0 1) (, (temp (S $l) (EG $p) $s1)) (O (hash (h (S $l) (EG $p) $h) $h $s1)))
+                (exec (3 $x1 0 2) (, (temp $l (EG $p) $s2)) (O (hash (h $l (EG $p) $h) $h $s2)))
+                (exec (3 $x1 0 3) (, (h (S $l) (EG $p) $h1) (h $l (EG $p) $h1)) (O (- (WIP (EG $p)))
+                                    (+ (exec (3 0 0 0) (, (temp $l (EG $p) $s5)) (, (true (EG $p) $s5))))
+                                    (+ (exec (3 0 0 1) (, (h $x (EG $p) $y) (temp $m (EG $p) $v)) (O (- (h $x (EG $p) $y)) (- (temp $m (EG $p) $v)))))))
+                (exec (3 $x1 1 (S $l)) $ps $ts)
+            )
+        )
 	)
-)
-
-((EG($p) iter (step 1))
-	(, (t $s $sp) (Q1 EG($p) $sp) (Q1 EG($p) $s) (Q1 EG($p) $v))
-	(O
-		(+(to EG($p) delete $v))
-		(-(to EG($p) delete $s))
-		(- (WIP EG($p)))
-	)
-)
-
-((EG($p) iter (step 2) $p)
-	(, (to delete EG($p) $s))
-	(O (- (Q1 EG($p) $s)) (- (to delete EG($p) $s)) (+ (WIP EG($p))))
 )
 
 ;-- Derived operators -------------------------------------
