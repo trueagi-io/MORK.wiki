@@ -1176,3 +1176,6 @@ Because of this, `exec (2 2)` no longer matches and does not add any further exe
 - Rewrite the algorithm so that the iterative process stops as soon as **any one** of a set of wanted elements is reached.
 - Rewrite the algorithm so that it halts once the space no longer changes (i.e., a fixed point is reached).  
   *Hint: use the same techniques as in the first part of the reachability tutorial.*
+
+
+### [Go to Part 3 - reachable with budget](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P3)

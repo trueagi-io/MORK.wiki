@@ -671,7 +671,12 @@ Coming soon
 ### Exercises
 Coming soon
 
+
+### [Go to Part 4 - path to reachable](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P4)
+
+
 ### The arith.mm2 file
+<details>
 
 ```
 (arith (0 + 0 = 0))
@@ -911,3 +916,4 @@ Coming soon
 (arith (15 <= 16))
 (arith (16 <= 16))
 ```
+</details>
