@@ -558,10 +558,6 @@ Test your code on the [royal family data](https://github.com/trueagi-io/metta-ex
    ``ACS ~ |generation_n| * 1/2^n``  
    Implement a rule that sums these contributions across all generations.
 
-## [Part 2 - reachable set via patterns](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P2)
 
-## [Part 3 - reachable with budget](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P3)
+### [Go to Part 2 - reachable set via patterns](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P2)
 
-## [Part 4 - path to reachable](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P4)
-
-## Part 5 - putting it all together [WIP]
