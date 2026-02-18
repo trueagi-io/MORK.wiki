@@ -7,7 +7,7 @@ In addition to mere pattern matching and rewrite, MM2 supports sources and sinks
 - Running WebAssembly routines.
 - And much more.
 
-Additional, the user, if willing to delve into the Rust code can implement its own sources and sinks.
+Additional, the user, if willing to delve into the Rust code, can implement its own sources and sinks.
 
 ## Sources
 
