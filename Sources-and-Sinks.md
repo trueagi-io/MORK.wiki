@@ -1,11 +1,11 @@
 In addition to mere pattern matching and rewrite, MM2 supports sources and sinks, processing that can take place at querying time, via sources, or rewrite time, via sinks.  This can enable a variety of things such as
-- reading or writing from/to a file,
-- performing negative querying,
-- counting results,
-- hashing collections of results,
-- executing numerical operations,
-- running web assembly routines,
-- and much more.
+- Reading or writing from/to a file.
+- Performing negative querying.
+- Counting results.
+- Hashing a collection of results.
+- Executing numerical operations.
+- Running WebAssembly routines.
+- And much more.
 Additional, the user, if willing to delve into the Rust code can implement its own sources and sinks.
 
 ## Sources
