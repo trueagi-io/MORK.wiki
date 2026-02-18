@@ -13,10 +13,54 @@ Additional, the user, if willing to delve into the Rust code, can implement its 
 
 Let us begin by going over the set of sources currently supported by MORK.
 
+### -
+
 TODO
+
+### +
+
+### ACT
+
+TODO
+
+### BTM
+
+TODO
+
+### ==
+
+TODO
+
+### !=
+
+TODO
+
+### DUP
 
 ## Sinks
 
 Let us begin by going over the set of sinks currently supported by MORK.
+
+### -
+
+TODO
+
+### +
+
+TODO
+
+### ACT
+
+TODO
+
+### PATHS
+
+TODO
+
+### COUNT
+
+TODO
+
+### SUM
 
 TODO
