@@ -121,7 +121,7 @@ Iteration terminates automatically once no match for `(child $p $gp)` exists, me
 Once all generations have been computed, we combine them into the final `ancestor` relation:
 ```MM2
 (exec (2 0) (, (generation $_ $p $a))
-            (, (anscestor $p $a)))
+            (, (ancestor $p $a)))
 ```
 ### Step by step runtrough
 #### Step 0: Initial space
@@ -156,7 +156,7 @@ We start with our initial space:
                (generation (S $l) $c $gp) ))
 
 (exec (2 0) (, (generation $_ $p $a))
-            (, (anscestor $p $a)))
+            (, (ancestor $p $a)))
 ```
 #### Step 1 & 2
 
@@ -195,7 +195,7 @@ After executing `exec (0 0)` and `exec (0 1)`, the space contains child relation
 (parent Zac Vic)
 
 (exec (1 Z) (, (exec (1 $a) $b $c) (generation $a $d $e) (child $e $f)) (, (exec (1 (S $a)) $b $c) (generation (S $a) $d $f)))
-(exec (2 0) (, (generation $a $b $c)) (, (anscestor $b $c)))
+(exec (2 0) (, (generation $a $b $c)) (, (ancestor $b $c)))
 
 (generation Z Ann Bob)
 (generation Z Vic Whu)
@@ -238,7 +238,7 @@ After doing so, it adds a new execution statement, `exec (1 (S Z))`, to the spac
 (parent Fred Tom)
 
 (exec (1 (S Z)) (, (exec (1 $a) $b $c) (generation $a $d $e) (child $e $f)) (, (exec (1 (S $a)) $b $c) (generation (S $a) $d $f)))
-(exec (2 0) (, (generation $a $b $c)) (, (anscestor $b $c)))
+(exec (2 0) (, (generation $a $b $c)) (, (ancestor $b $c)))
 
 (generation (S Z) Ann Pam)
 (generation (S Z) Ann Tom)
@@ -282,7 +282,7 @@ In the next iteration, the newly created execution statement `exec (1 (S Z))` is
 (parent Fred Tom)
 
 (exec (1 (S (S Z))) (, (exec (1 $a) $b $c) (generation $a $d $e) (child $e $f)) (, (exec (1 (S $a)) $b $c) (generation (S $a) $d $f)))
-(exec (2 0) (, (generation $a $b $c)) (, (anscestor $b $c)))
+(exec (2 0) (, (generation $a $b $c)) (, (ancestor $b $c)))
 
 (generation (S (S Z)) Ann Fred)
 (generation (S Z) Ann Pam)
@@ -332,7 +332,7 @@ Without a new execution statement, the iterative process has reached its end.
 (parent Zac Vic)
 (parent Fred Tom)
 
-(exec (2 0) (, (generation $a $b $c)) (, (anscestor $b $c)))
+(exec (2 0) (, (generation $a $b $c)) (, (ancestor $b $c)))
 
 (generation (S (S Z)) Ann Fred)
 (generation (S Z) Ann Pam)
@@ -376,12 +376,12 @@ Finally, `exec (2 0)` runs, producing the expected ancestor relations:
 (parent Zac Vic)
 (parent Fred Tom)
 
-(anscestor Ann Bob)
-(anscestor Ann Pam)
-(anscestor Ann Tom)
-(anscestor Ann Fred)
-(anscestor Vic Whu)
-(anscestor Vic Zac)
+(ancestor Ann Bob)
+(ancestor Ann Pam)
+(ancestor Ann Tom)
+(ancestor Ann Fred)
+(ancestor Vic Whu)
+(ancestor Vic Zac)
 
 (generation (S (S Z)) Ann Fred)
 (generation (S Z) Ann Pam)
@@ -465,28 +465,28 @@ In this case, our `ReachabilityP1.mm2` file looks as follows:
                (generation (S $l) $c $gp) ))
 
 (exec (2 0) (, (generation $_ $p $a))
-            (, (anscestor $p $a)))
+            (, (ancestor $p $a)))
 ```
 
 After concatenating with the data, this gives us the following results:
 
 ```mm2
-(anscestor "@I1534@" "@I1530@")
-(anscestor "@I1534@" "@I1531@")
-(anscestor "@I1534@" "@I1532@")
-(anscestor "@I1534@" "@I1533@")
-(anscestor "@I1534@" "@I1779@")
-(anscestor "@I1534@" "@I1780@")
-(anscestor "@I1534@" "@I1786@")
-(anscestor "@I1534@" "@I1787@")
-(anscestor "@I1534@" "@I1792@")
-(anscestor "@I1534@" "@I1793@")
-(anscestor "@I1534@" "@I1964@")
-(anscestor "@I1534@" "@I1965@")
-(anscestor "@I1534@" "@I1966@")
-(anscestor "@I1534@" "@I1967@")
-(anscestor "@I1534@" "@I1973@")
-(anscestor "@I1534@" "@I1974@")
+(ancestor "@I1534@" "@I1530@")
+(ancestor "@I1534@" "@I1531@")
+(ancestor "@I1534@" "@I1532@")
+(ancestor "@I1534@" "@I1533@")
+(ancestor "@I1534@" "@I1779@")
+(ancestor "@I1534@" "@I1780@")
+(ancestor "@I1534@" "@I1786@")
+(ancestor "@I1534@" "@I1787@")
+(ancestor "@I1534@" "@I1792@")
+(ancestor "@I1534@" "@I1793@")
+(ancestor "@I1534@" "@I1964@")
+(ancestor "@I1534@" "@I1965@")
+(ancestor "@I1534@" "@I1966@")
+(ancestor "@I1534@" "@I1967@")
+(ancestor "@I1534@" "@I1973@")
+(ancestor "@I1534@" "@I1974@")
 ```
 
 While the identifier-based output is correct, it is not very readable. 
@@ -516,30 +516,30 @@ The adjusted code looks as follows:
             (, (exec (1 (S $l)) $ps $ts)
                (generation (S $l) $c $gp) ))
 
-(exec (2 0) (, (generation $_ $p $a) (hasName $p $pn) (hasName $a $an)) ; <--- get the name of person and anscestor
-            (, (anscestor ($p $pn) ($a $an))))                          ; <--- add the names to the ids                  
+(exec (2 0) (, (generation $_ $p $a) (hasName $p $pn) (hasName $a $an)) ; <--- get the name of person and ancestor
+            (, (ancestor ($p $pn) ($a $an))))                          ; <--- add the names to the ids                  
                        
 ```
 
 This code produces results listing the names of Edward the Confessor’s ancestors, making the output easier to interpret.
 
 ```mm2
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1530@" "Richard_I the_Fearless of_Normandy//"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1531@" "Gunnor of_Denmark //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1532@" "Emma of_Normandy //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1533@" "Ethelred_II the_Unready //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1779@" "Edgar the_Peaceful //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1780@" "Elfrida  //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1786@" "Edmund_I the_Elder //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1787@" "St._Elgiva  //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1792@" "Edward the_Elder //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1793@" "Edgiva  //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1964@" "Alfred the_Great //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1965@" "Ealhswith  //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1966@" "Ethelwulf  //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1967@" "Osburh  //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1973@" "Egbert  //"))
-(anscestor ("@I1534@" "Edward the_Confessor //") ("@I1974@" "Redburh  //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1530@" "Richard_I the_Fearless of_Normandy//"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1531@" "Gunnor of_Denmark //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1532@" "Emma of_Normandy //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1533@" "Ethelred_II the_Unready //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1779@" "Edgar the_Peaceful //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1780@" "Elfrida  //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1786@" "Edmund_I the_Elder //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1787@" "St._Elgiva  //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1792@" "Edward the_Elder //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1793@" "Edgiva  //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1964@" "Alfred the_Great //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1965@" "Ealhswith  //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1966@" "Ethelwulf  //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1967@" "Osburh  //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1973@" "Egbert  //"))
+(ancestor ("@I1534@" "Edward the_Confessor //") ("@I1974@" "Redburh  //"))
 ```
 
 
