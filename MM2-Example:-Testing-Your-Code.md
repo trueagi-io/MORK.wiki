@@ -1,5 +1,5 @@
 Just like in other programming languages, you can write tests for your MM2 programs.
-We demonstrate this using the ancestor example from the [Reachability part 1 tutorial](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P1). 
+We demonstrate this using the ancestor example from the [Reachability part 1 tutorial](https://github.com/trueagi-io/MORK/wiki/MM2-tutorial:-Reachability-P1).
 In the ancestor example, we compute all ancestors of selected persons of interest (POIs) based on a family tree.
 
 The program produces statements of the form `(ancestor $p $a)`. We will provide the expected results as `(solution $p $a)`.
@@ -7,8 +7,10 @@ The test compares produced and expected facts by computing their symmetric diffe
 - If a pair appears in both → it is correct.
 - If a pair appears in only one → it is a mistake, and we will mark it `(MISTAKE $p $a)`.
 
-
 > Note that in this example, we included wrong solutions for `Vic` to demonstrate how mistakes are detected. 
+ 
+Another example of MM2 tests can be found in the [CTL model checking example](https://github.com/trueagi-io/MORK/wiki/MM2-Example:-CTL-model-checking.md)
+
 
 ```scheme
 ; =============================================
