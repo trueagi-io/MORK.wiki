@@ -7,6 +7,7 @@ To test the implementation, we use the rocket model from Wojciech Jamroga's [Log
 The CTL checker is not limited to this example: you can include your own transition system and CTL formulas to experiment with other models.
 
 To run the checker, concatenate the transition system definition and the CTL model-checking code, and execute them together.
+To run the included tests, simply concatenate the test code as well.
 
 ---
 
@@ -462,6 +463,188 @@ All other CTL operators are derived from this core set (and are unfolded accordi
 
 
 ```
+
+<details>
+<summary>Optional: tests</summary>
+
+(to_check (caR))
+(solution (caR) 5)
+(solution (caR) 6)
+(solution (caR) 7)
+(solution (caR) 8)
+
+(to_check (~(caR)))			; 1, 2, 3, 4, 9, 10, 11, 12
+(solution (~(caR)) 1)
+(solution (~(caR)) 2)
+(solution (~(caR)) 3)
+(solution (~(caR)) 4)
+(solution (~(caR)) 9)
+(solution (~(caR)) 10)
+(solution (~(caR)) 11)
+(solution (~(caR)) 12)
+
+(to_check (~(nevertrue)))		; all
+(solution (~(nevertrue)) 1)
+(solution (~(nevertrue)) 2)
+(solution (~(nevertrue)) 3)
+(solution (~(nevertrue)) 4)
+(solution (~(nevertrue)) 5)
+(solution (~(nevertrue)) 6)
+(solution (~(nevertrue)) 7)
+(solution (~(nevertrue)) 8)
+(solution (~(nevertrue)) 9)
+(solution (~(nevertrue)) 10)
+(solution (~(nevertrue)) 11)
+(solution (~(nevertrue)) 12)
+
+
+(to_check ((caR) & (fuelOK)))		; 6, 8
+(solution ((caR) & (fuelOK)) 6)
+(solution ((caR) & (fuelOK)) 8)
+
+
+(to_check (EX(caR)))			; 1, 2, 5, 6, 7, 8, 11, 12
+(solution (EX(caR)) 1)
+(solution (EX(caR)) 2)
+(solution (EX(caR)) 5)
+(solution (EX(caR)) 6)
+(solution (EX(caR)) 7)
+(solution (EX(caR)) 8)
+(solution (EX(caR)) 11)
+(solution (EX(caR)) 12)
+
+(to_check ((fuelOK) EU (caR)))		; 2, 5, 6, 7, 8, 12
+(solution ((fuelOK) EU (caR)) 2)
+(solution ((fuelOK) EU (caR)) 5)
+(solution ((fuelOK) EU (caR)) 6)
+(solution ((fuelOK) EU (caR)) 7)
+(solution ((fuelOK) EU (caR)) 8)
+(solution ((fuelOK) EU (caR)) 12)
+
+(to_check ((caR) EU (caL)))		; 1, 2, 3, 4, 5, 6, 7, 8
+(solution ((caR) EU (caL)) 1)
+(solution ((caR) EU (caL)) 2)
+(solution ((caR) EU (caL)) 3)
+(solution ((caR) EU (caL)) 4)
+(solution ((caR) EU (caL)) 5)
+(solution ((caR) EU (caL)) 6)
+(solution ((caR) EU (caL)) 7)
+(solution ((caR) EU (caL)) 8)
+
+
+(to_check (EG(fuelOK)))		; 2, 4, 6, 8, 10, 12
+(solution (EG(fuelOK)) 2)
+(solution (EG(fuelOK)) 4)
+(solution (EG(fuelOK)) 6)
+(solution (EG(fuelOK)) 8)
+(solution (EG(fuelOK)) 10)
+(solution (EG(fuelOK)) 12)
+
+
+(to_check (EF(caR)))			; all
+(solution (EF(caR)) 1)
+(solution (EF(caR)) 2)
+(solution (EF(caR)) 3)
+(solution (EF(caR)) 4)
+(solution (EF(caR)) 5)
+(solution (EF(caR)) 6)
+(solution (EF(caR)) 7)
+(solution (EF(caR)) 8)
+(solution (EF(caR)) 9)
+(solution (EF(caR)) 10)
+(solution (EF(caR)) 11)
+(solution (EF(caR)) 12)
+
+(to_check (AX(roL)))			; 1, 5, 9
+(solution (AX(roL)) 1)
+(solution (AX(roL)) 5)
+(solution (AX(roL)) 9)
+
+(to_check (AF(caR)))			; 5, 6, 7, 8
+(solution (AF(caR)) 5)
+(solution (AF(caR)) 6)
+(solution (AF(caR)) 7)
+(solution (AF(caR)) 8)
+
+(to_check (AG((roL) v (caL))))	; none
+
+(to_check (AG((roL) v (roP))))	; all
+(solution (AG((roL) v (roP))) 1)
+(solution (AG((roL) v (roP))) 2)
+(solution (AG((roL) v (roP))) 3)
+(solution (AG((roL) v (roP))) 4)
+(solution (AG((roL) v (roP))) 5)
+(solution (AG((roL) v (roP))) 6)
+(solution (AG((roL) v (roP))) 7)
+(solution (AG((roL) v (roP))) 8)
+(solution (AG((roL) v (roP))) 9)
+(solution (AG((roL) v (roP))) 10)
+(solution (AG((roL) v (roP))) 11)
+(solution (AG((roL) v (roP))) 12)
+
+
+(to_check ((roL) -> (caL)))         ; 1, 2, 3, 4, 7, 8, 11, 12
+(solution ((roL) -> (caL)) 1)
+(solution ((roL) -> (caL)) 2)
+(solution ((roL) -> (caL)) 3)
+(solution ((roL) -> (caL)) 4)
+(solution ((roL) -> (caL)) 7)
+(solution ((roL) -> (caL)) 8)
+(solution ((roL) -> (caL)) 11)
+(solution ((roL) -> (caL)) 12)
+
+
+; checks whether each EG is handled independently!
+(to_check ((EG(roL)) & (EG(caR))))
+(solution ((EG (roL)) & (EG (caR))) 5)
+(solution ((EG (roL)) & (EG (caR))) 6)
+
+
+
+(to_check ((fuelOK) EU ((caR) & (EX(caP)))))    ; 2, 6, 7, 8, 12
+(solution ((fuelOK) EU ((caR) & (EX(caP)))) 2)
+(solution ((fuelOK) EU ((caR) & (EX(caP)))) 6)
+(solution ((fuelOK) EU ((caR) & (EX(caP)))) 7)
+(solution ((fuelOK) EU ((caR) & (EX(caP)))) 8)
+(solution ((fuelOK) EU ((caR) & (EX(caP)))) 12)
+
+
+(to_check (AG((caR) -> (AF(caP)))))         ; none
+
+(to_check (AG((~(fuelOK)) -> (EF(fuelOK))))) ; all
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 1)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 2)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 3)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 4)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 5)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 6)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 7)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 8)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 9)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 10)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 11)
+(solution (AG((~(fuelOK)) -> (EF(fuelOK)))) 12)
+
+
+; symmetric difference
+; (A U B) \ (A /\ B)
+(exec (6 0 0 0)
+	(, (to_check $p1) (true $p1 $s1))
+	(O (+ (MISTAKE $p1 $s1)))
+)
+
+(exec (6 0 0 0)
+	(, (to_check $p1) (solution $p1 $s1))
+	(O (+ (MISTAKE $p1 $s1)))
+)
+
+(exec (6 1 0 0)
+	(, (to_check $p) (true $p $s) (solution $p $s))
+	(O (- (MISTAKE $p $s)))
+)
+
+
+</details>
 
 
 <details>
