@@ -23,9 +23,9 @@ Both sources and sinks can be use within the same `exec` command.  For example
 
 TODO
 
-## Sources
+The set of sources and sinks currently supported by MORK are listed below.
 
-Let us begin by going over the set of sources currently supported by MORK.
+## Sources
 
 * `ACT`
 
