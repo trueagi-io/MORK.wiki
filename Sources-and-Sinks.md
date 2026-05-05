@@ -9,6 +9,20 @@ In addition to mere pattern matching and rewrite, MM2 supports sources and sinks
 
 Additional, the user, if willing to delve into the Rust code, can implement its own sources and sinks.
 
+## Usage
+
+To use sources, simply replace `,` by `I` (for input) in the pattern argument of the `exec` command.  For example
+
+TODO
+
+To use sinks, simply replace `,` by `O` (for output) in the template argument of the `exec` command.  For example
+
+TODO
+
+Both sources and sinks can be use within the same `exec` command.  For example
+
+TODO
+
 ## Sources
 
 Let us begin by going over the set of sources currently supported by MORK.
