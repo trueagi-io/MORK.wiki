@@ -77,6 +77,8 @@ TODO
   ```
   saves `(Put Z in there)` in ACT format into `/dev/shm/zero.act` then reads it and adds `(I have found Z)` in the main space.
 
+  **Warning**: the `ACT` sink will overwrite the content of a previous file of the same name.
+
 * `PATHS`
 
 TODO
