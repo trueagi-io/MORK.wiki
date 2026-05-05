@@ -13,48 +13,48 @@ Additional, the user, if willing to delve into the Rust code, can implement its 
 
 Let us begin by going over the set of sources currently supported by MORK.
 
-* ACT
+* `ACT`
 
 TODO
 
-* BTM
+* `BTM`
 
 TODO
 
-* ==
+* `==`
 
 TODO
 
-* !=
+* `!=`
 
 TODO
 
-* DUP
+* `DUP`
 
 ## Sinks
 
 Let us begin by going over the set of sinks currently supported by MORK.
 
-* -
+* `-`
 
 TODO
 
-* +
+* `+`
 
 TODO
 
-* ACT
+* `ACT`
 
 TODO
 
-* PATHS
+* `PATHS`
 
 TODO
 
-* COUNT
+* `COUNT`
 
 TODO
 
-* SUM
+* `SUM`
 
 TODO
