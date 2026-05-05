@@ -77,9 +77,6 @@ TODO
   ```
   saves `(Put Z in there)` in ACT format into `/dev/shm/zero.act` then reads it and adds `(I have found Z)` in the main space.
 
-
-TODO
-
 * `PATHS`
 
 TODO
