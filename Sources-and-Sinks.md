@@ -27,7 +27,7 @@ The set of sources and sinks currently supported by MORK are listed below.
 
 ## Sources
 
-* `ACT`: pattern match the content of a file in ACT (Arena Compact Tree) format.  The usage is as follows
+* `ACT`: pattern match the content of an ACT (Arena Compact Tree) file.  The usage is as follows
   ```
   (exec 0 (I (ACT MY_ACT_FILENAME PATTERN)) TEMPLATE)
   ```
@@ -37,7 +37,7 @@ The set of sources and sinks currently supported by MORK are listed below.
   (exec 0 (, (: Z Nat)) (O (ACT zero (Put Z in there))))
   (exec 1 (I (ACT zero (Put $k in there))) (, (I have found $k)))
   ```
-  is going to save `(Put Z in there)` in ACT format into `/dev/shm/zero.act` then read it and add `(I have found Z)` in the space.
+  saves `(Put Z in there)` in ACT format into `/dev/shm/zero.act` then reads it and adds `(I have found Z)` in the main space.
 
 * `BTM`
 
@@ -65,7 +65,18 @@ TODO
 
 TODO
 
-* `ACT`
+* `ACT`: write content in an ACT (Arena Compact Tree) file.  The usage is as follows
+  ```
+  (exec 0 PATTERN (O (ACT MY_ACT_FILENAME TEMPLATE)))
+  ```
+  where `MY_ACT_FILENAME` is a symbol (not a string) representing the name without file extension of an ACT file expected to found under `/dev/shm`.  For example the following MM2 code
+  ```
+  (: Z Nat)
+  (exec 0 (, (: Z Nat)) (O (ACT zero (Put Z in there))))
+  (exec 1 (I (ACT zero (Put $k in there))) (, (I have found $k)))
+  ```
+  saves `(Put Z in there)` in ACT format into `/dev/shm/zero.act` then reads it and adds `(I have found Z)` in the main space.
+
 
 TODO
 
