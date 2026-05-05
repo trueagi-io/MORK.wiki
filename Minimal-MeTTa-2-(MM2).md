@@ -3,10 +3,10 @@
 Computation within MM2 takes place via the `exec` construct that has the following structure
 
 ```scheme
-(exec LOCATION_OF_COMPUTATION PATTERNS TEMPLATES)
+(exec SYSTEM PATTERNS TEMPLATES)
 ```
 
-- `LOCATION_OF_COMPUTATION` can be currently understood as a priority (see further details below).
+- `SYSTEM` can be currently understood as a priority (see further details below).
 - `PATTERNS` is a comma separated collection of patterns that must be matched.
 - `TEMPLATES` is a comma separated collection of rewriting templates that will be written to the global space.
 
@@ -18,9 +18,9 @@ It looks like the computational loop works as follows:
 
 Note that the `exec` instruction is consumed no matter what, regardless of whether any pattern matched.
 
-### Priority Ranking of Location of Computation Argument
+### Priority Ranking of the System Argument
 
-Among possibly other usages `LOCATION_OF_COMPUTATION` is used to determining the priority of selecting `exec` among a multitude.  An empirical search seems to indicate that priority is set according to the following rules, form an expression-preferring [shortlex](https://en.wikipedia.org/wiki/Shortlex_order)-like ordering:
+Among possibly other usages `SYSTEM` is used to determining the priority of selecting `exec` among a multitude.  An empirical search seems to indicate that priority is set according to the following rules, form an expression-preferring [shortlex](https://en.wikipedia.org/wiki/Shortlex_order)-like ordering:
 
 - Expression has higher priority than symbol. For instance `(exec (d e f) ...)` is selected over `(exec a ...)`.
 - If both are expressions, then the lower arity expression has higher priority. For instance `(exec (a b) ...)` is selected over `(exec (d e f) ...)`.
@@ -87,25 +87,25 @@ This is rust, but it's the canonical source with respect to understanding behavi
 
 ### Mappings into MeTTa
 There's only one statement (with 4 variations)
-`(exec <loc> (, <patterns>) (, <templates>))`
+`(exec <sys> (, <patterns>) (, <templates>))`
 which maps to
-`(match &<loc>  (, <patterns>) (superpose (add-atom &self <templates>) ))` in MeTTa
+`(match &<sys>  (, <patterns>) (superpose (add-atom &self <templates>) ))` in MeTTa
 
 For one of the variations (sinks)
-`(exec <loc> (, <patterns>) (O (+ <pos>) (- <neg>) <others>))`
+`(exec <sys> (, <patterns>) (O (+ <pos>) (- <neg>) <others>))`
 is the same as 
 ```
-(match &<loc>  (, <patterns>) (add-atom &self <pos>))
-(match &<loc>  (, <patterns>) (remove-atom &self <neg>))
+(match &<sys>  (, <patterns>) (add-atom &self <pos>))
+(match &<sys>  (, <patterns>) (remove-atom &self <neg>))
 ```
 
 ### Improving runtime
 Order your conjunctives to minimize iteration.
 ```
 ; bad: 
-(exec <loc> (, (mul $x $y) (input $x)) (, (output $y)))
+(exec <sys> (, (mul $x $y) (input $x)) (, (output $y)))
 ; good
-(exec <loc> (, (input $x) (mul $x $y)) (, (output $y)))
+(exec <sys> (, (input $x) (mul $x $y)) (, (output $y)))
 
 ; bad (runtime |A $|^2 * |A _ $|^2 * |parity <i> $| ):
 ((phase $p)  (, (A $i $e) (A $si $se) (parity $i $p) (succ $i $si) (lt $se $e))
@@ -118,8 +118,8 @@ Order your conjunctives to minimize iteration.
 Split up disjoint operations in your conjunctive.
 ```
 ; bad:
-(exec <loc> (, (Bar ($i $x)) (Baz ($j $y))) (, (Foo ($i $x)) (Foo ($j $y))))
+(exec <sys> (, (Bar ($i $x)) (Baz ($j $y))) (, (Foo ($i $x)) (Foo ($j $y))))
 ; good:
-(exec <loc_1> (, (Bar ($i $x))) (, (Foo ($i $x))))
-(exec <loc_1> (, (Baz ($j $y))) (, (Foo ($j $y))))
+(exec <sys_1> (, (Bar ($i $x))) (, (Foo ($i $x))))
+(exec <sys_1> (, (Baz ($j $y))) (, (Foo ($j $y))))
 ```
