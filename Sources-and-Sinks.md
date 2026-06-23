@@ -39,7 +39,7 @@ The set of sources and sinks currently supported by MORK are listed below.
   ```
   saves `(Put Z in there)` in ACT format into `/dev/shm/zero.act` then reads it and adds `(I have found Z)` in the main space.
 
-* `BTM`: pattern match the content in memory (BTM likely stands for Back To Memory).  The usage is as follows
+* `BTM`: pattern match the content in memory (BTM stands for Bytes Trie Map).  The usage is as follows
   ```
   (exec 0 (I (BTM PATTERN)) TEMPLATE)
   ```
