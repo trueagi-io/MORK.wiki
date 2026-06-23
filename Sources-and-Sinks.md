@@ -43,13 +43,41 @@ The set of sources and sinks currently supported by MORK are listed below.
 
 TODO
 
-* `==`
+* `==`: only match equal terms.  Usage is as follows
+  ```
+  (exec 0 (I (== PATTERN1 PATTERN2)) TEMPLATE))
+  ```
+  For example, the following
+  ```
+  (R A)
+  (R B)
+  (exec 0 (I (== (R $x) (R $y)) (, (E $x $y))
+  ```
+  outputs
+  ```
+  (R A)
+  (R B)
+  (E A A)
+  (E B B)
+  ```
 
-TODO
-
-* `!=`
-
-TODO
+* `!=`: only match unequal terms.  Usage is as follows
+  ```
+  (exec 0 (I (!= PATTERN1 PATTERN2)) TEMPLATE))
+  ```
+  For example, the following
+  ```
+  (R A)
+  (R B)
+  (exec 0 (I (!= (R $x) (R $y)) (, (D $x $y))
+  ```
+  outputs
+  ```
+  (R A)
+  (R B)
+  (D A B)
+  (D B A)
+  ```
 
 * `DUP`
 
