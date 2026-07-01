@@ -153,4 +153,23 @@ TODO
   (input 1 (arg 4) (arg 0.2))
   ```
   MORK comes with a large library of [pure functions](https://github.com/trueagi-io/MORK/blob/main/kernel/src/pure.rs), including:
-  * `ifnz`: TODO
+  * `ifnz`: non-zero conditional.  Usages are as follows:
+    ```
+    (ifnz CONDITION then THEN)
+    (ifnz CONDITION then THEN else ELSE)
+    ```
+    where `CONDITION` is a symbol than must contain non zeros (not the ASCII character `0`, the actual byte) in order to evaluate the `THEN` branch, or optionally the `ELSE` branch if it contains only zeros.  In our tests `THEN` and `ELSE` must also be symbols.  For instance
+    ```
+    (input 0 00)
+    (input 1 12)
+    (exec 0
+      (, (input $i $x))
+      (O (pure (result $i $y) $y (ifnz (i8_from_string $x) then NZero else Zero))))
+    ```
+    outputs
+    ```
+    (input 0 00)
+    (input 1 12)
+    (result 0 Zero)
+    (result 1 NZero)
+    ```
