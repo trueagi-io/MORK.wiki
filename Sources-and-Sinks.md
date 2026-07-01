@@ -29,7 +29,7 @@ The set of sources and sinks currently supported by MORK are listed below.
 
 * `ACT`: pattern match the content of an ACT (Arena Compact Tree) file.  The usage is as follows
   ```
-  (exec 0 (I (ACT MY_ACT_FILENAME PATTERN)) TEMPLATE)
+  (exec PRIORITY (I (ACT MY_ACT_FILENAME PATTERN) [OTHERSOURCES]) TEMPLATE)
   ```
   where `MY_ACT_FILENAME` is a symbol (not a string) representing the name without file extension of an ACT file expected to found under `/dev/shm`.  For example the following MM2 code
   ```
@@ -41,7 +41,7 @@ The set of sources and sinks currently supported by MORK are listed below.
 
 * `BTM`: pattern match the content in memory (BTM stands for Bytes Trie Map).  The usage is as follows
   ```
-  (exec 0 (I (BTM PATTERN)) TEMPLATE)
+  (exec PRIORITY (I (BTM PATTERN) [OTHERSOURCES]) TEMPLATE)
   ```
   For example the following
   ```
@@ -59,7 +59,7 @@ The set of sources and sinks currently supported by MORK are listed below.
 
 * `==`: only match equal terms.  Usage is as follows
   ```
-  (exec 0 (I (== PATTERN1 PATTERN2)) TEMPLATE))
+  (exec PRIORITY (I (== PATTERN1 PATTERN2) [OTHERSOURCES]) TEMPLATE))
   ```
   For example, the following
   ```
@@ -77,7 +77,7 @@ The set of sources and sinks currently supported by MORK are listed below.
 
 * `!=`: only match unequal terms.  Usage is as follows
   ```
-  (exec 0 (I (!= PATTERN1 PATTERN2)) TEMPLATE))
+  (exec PRIORITY (I (!= PATTERN1 PATTERN2) [OTHERSOURCES]) TEMPLATE))
   ```
   For example, the following
   ```
@@ -109,7 +109,7 @@ TODO
 
 * `ACT`: write content in an ACT (Arena Compact Tree) file.  The usage is as follows
   ```
-  (exec 0 PATTERN (O (ACT MY_ACT_FILENAME TEMPLATE)))
+  (exec PRIORITY PATTERN (O (ACT MY_ACT_FILENAME TEMPLATE) [OTHERSINKS]))
   ```
   where `MY_ACT_FILENAME` is a symbol (not a string) representing the name without file extension of an ACT file expected to found under `/dev/shm`.  For example the following MM2 code
   ```
@@ -132,3 +132,25 @@ TODO
 * `SUM`
 
 TODO
+
+* `pure`: allows to evaluate a call tree of pure functions from a library of rust functions.  The usage is as follows
+  ```
+  (exec PRIORITY PATTERN (O (pure PURETEMPLATE PUREPATTERN CALLTREE) [OTHERSINKS]))
+  ```
+  where `CALLTREE` is the call tree of functions to evaluate, such that their results must unify with `PUREPATTERN` and are then placed in the space via `PURETEMPLATE`.  For example, the following
+  ```
+  (input 0 (arg 2) (arg 0.5))
+  (input 1 (arg 4) (arg 0.2))
+  (exec 0
+        (, (input $i (arg $x) (arg $y)))
+        (O (pure (result $i $res) $res (f64_to_string (product_f64 (i64_as_f64 (i64_from_string $x)) (f64_from_string $y))))))
+  ```
+  outputs
+  ```
+  (result 0 1.0)
+  (result 1 0.8)
+  (input 0 (arg 2) (arg 0.5))
+  (input 1 (arg 4) (arg 0.2))
+  ```
+  MORK comes with a large library of [pure functions](https://github.com/trueagi-io/MORK/blob/main/kernel/src/pure.rs), including:
+  * `ifnz`: TODO
