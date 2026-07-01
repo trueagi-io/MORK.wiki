@@ -158,13 +158,13 @@ TODO
     (ifnz CONDITION then THEN)
     (ifnz CONDITION then THEN else ELSE)
     ```
-    where `CONDITION` is a symbol than must contain non zeros (not the ASCII character `0`, the actual byte) in order to evaluate the `THEN` branch, or optionally the `ELSE` branch if it contains only zeros.  In our tests `THEN` and `ELSE` must also be symbols.  For instance
+    where `CONDITION` is a symbol than must contain non zeros (not the ASCII character `0` but the actual byte) in order to evaluate the `THEN` branch, or optionally the `ELSE` branch if it contains only zeros.  In our tests `THEN` and `ELSE` must also be symbols.  For instance
     ```
     (input 0 00)
     (input 1 12)
     (exec 0
-      (, (input $i $x))
-      (O (pure (result $i $y) $y (ifnz (i8_from_string $x) then NZero else Zero))))
+          (, (input $i $x))
+          (O (pure (result $i $y) $y (ifnz (i8_from_string $x) then NZero else Zero))))
     ```
     outputs
     ```
