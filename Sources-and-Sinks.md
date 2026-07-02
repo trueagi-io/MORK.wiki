@@ -178,3 +178,23 @@ TODO
     (tuple [ELEMENTi])
     ```
     where, according to my experience, `ELEMENTi` must be symbols.  Note: I am not quite sure what it is used for since MM2 can do that without using a pure sink.
+  * `clamp_i8`, `clamp_i16`, `clamp_i32`, `clamp_i64`, `clamp_f32`, `clamp_f64`: clamp the first argument to be within the closed interval defined by the second and third argument.  Usage is as follows:
+    ```
+    (clamp_NUMTYPE X Y Z)
+    ```
+    such that the result is equal to `X` if `X` is within `[Y, Z]`, else `Y` if `X` <= `Y` or else `Z` if `X` >= `Z`.  WARNING: be careful to have `Y` <= `Z`, otherwise it may crash MORK.  For instance
+    ```
+    (input 1 2 5)
+    (exec 0
+          (, (input $x $y $z))
+          (O (pure (clampFn $x $y $z $r)
+                   $r
+                   (i8_to_string (clamp_i8 (i8_from_string $x)
+                                           (i8_from_string $y)
+                                           (i8_from_string $z))))))
+    ```
+    outputs
+    ```
+    (input 1 2 5)
+    (clampFn 1 2 5 2)
+    ```
