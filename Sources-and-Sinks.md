@@ -198,7 +198,7 @@ TODO
     (input 1 2 5)
     (clampFn 1 2 5 2)
     ```
-  * `i8_one`, `i16_one`, `i32_one`, `i64_one`, `i128_one`: instantiate the Integer 1.  Usage is:
+  * `i8_one`, `i16_one`, `i32_one`, `i64_one`, `i128_one`: instantiate the unit integer.  Usage is:
     ```
     (NUMTYPE_one)
     ```
