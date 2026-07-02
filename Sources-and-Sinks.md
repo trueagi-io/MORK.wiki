@@ -173,3 +173,8 @@ TODO
     (result 0 Zero)
     (result 1 NZero)
     ```
+  * `tuple`: wraps a list of symbols in an tuple.  Usage is as follows:
+    ```
+    (tuple [ELEMENTi])
+    ```
+    where, according to my experience, `ELEMENTi` must be symbols.  Note: I am not quite sure what it is used for since MM2 can do that without using a pure sink.
