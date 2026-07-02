@@ -178,7 +178,7 @@ TODO
     (tuple [ELEMENTi])
     ```
     where, according to my experience, `ELEMENTi` must be symbols.  Note: I am not quite sure what it is used for since MM2 can do that without using a pure sink.
-  * `clamp_i8`, `clamp_i16`, `clamp_i32`, `clamp_i64`, `clamp_f32`, `clamp_f64`: clamp the first argument to be within the closed interval defined by the second and third argument.  Usage is as follows:
+  * `clamp_i8`, `clamp_i16`, `clamp_i32`, `clamp_i64`, `clamp_f32`, `clamp_f64`: clamp the first argument to be within the closed interval defined by the second and third arguments.  Usage is as follows:
     ```
     (clamp_NUMTYPE X Y Z)
     ```
@@ -197,4 +197,16 @@ TODO
     ```
     (input 1 2 5)
     (clampFn 1 2 5 2)
+    ```
+  * `i8_one`, `i16_one`, `i32_one`, `i64_one`, `i128_one`: instantiate the Integer 1.  Usage is:
+    ```
+    (NUMTYPE_one)
+    ```
+    For instance:
+    ```
+    (exec 0 (,) (O (pure (one $x) $x (i8_to_string (i8_one)))))
+    ```
+    outputs
+    ```
+    (one 1)
     ```
