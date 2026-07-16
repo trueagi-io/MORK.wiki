@@ -133,11 +133,11 @@ TODO
 
 TODO
 
-* `pure`: allows to evaluate a call tree of pure functions from a library of rust functions.  The usage is as follows
+* `pure`: allows to evaluate a call tree of pure functions from a library of Rust functions.  The usage is as follows
   ```
-  (exec PRIORITY PATTERN (O (pure PURETEMPLATE PUREPATTERN CALLTREE) [OTHERSINKS]))
+  (exec PRIORITY PATTERN (O (pure PURETEMPLATE VARIABLE CALLTREE) [OTHERSINKS]))
   ```
-  where `CALLTREE` is the call tree of functions to evaluate, such that their results must unify with `PUREPATTERN` and are then placed in the space via `PURETEMPLATE`.  For example, the following
+  where `CALLTREE` is the call tree of functions to evaluate, such that its result is bound to `VARIABLE` and is then placed in the space via `PURETEMPLATE`.  For example, the following
   ```
   (input 0 (arg 2) (arg 0.5))
   (input 1 (arg 4) (arg 0.2))
@@ -173,11 +173,11 @@ TODO
     (result 0 Zero)
     (result 1 NZero)
     ```
-  * `tuple`: wraps a list of symbols in an tuple.  Usage is as follows:
+  * `tuple`: wraps a list of elements in an tuple.  Usage is as follows:
     ```
     (tuple [ELEMENTi])
     ```
-    where, according to my experience, `ELEMENTi` must be symbols.  Note: I am not quite sure what it is used for since MM2 can do that without using a pure sink.
+    where `ELEMENTi` can either be a function call subtree, a symbol or a quote.  The quote is necessary when one wants to make a tuple of expressions without evaluating then.  For instance `(tuple R (' (S A)) (' (T B)))` will output `(R (S A) (T B))`.  Otherwise, without quotes, it will be discarded because `S` and `T` are not pure functions.
   * `clamp_i8`, `clamp_i16`, `clamp_i32`, `clamp_i64`, `clamp_f32`, `clamp_f64`: clamp the first argument to be within the closed interval defined by the second and third arguments.  Usage is as follows:
     ```
     (clamp_NUMTYPE X Y Z)
