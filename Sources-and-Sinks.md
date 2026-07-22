@@ -215,6 +215,7 @@ TODO
     (sum_NUMTYPE ARG1 ... ARGn)
     ```
     For instance:
+    ```
     (exec 0 (,) (O (pure (three $x) $x (i8_to_string (sum_i8 (i8_one) (i8_one) (i8_one))))))
     ```
     outputs
