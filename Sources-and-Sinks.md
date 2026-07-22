@@ -222,3 +222,15 @@ TODO
     ```
     (three 3)
     ```
+  * `sub_i8`, `sub_i16`, `sub_i32`, `sub_i64`, `sub_i128`, `sub_f32`, `sub_f64`: subtract two numbers.  Usage is:
+    ```
+    (sub_NUMTYPE ARG1 ARG2)
+    ```
+    For instance:
+    ```
+    (exec 0 (,) (O (pure (two $x) $x (i8_to_string (sub_i8 (i8_from_string 3) (i8_one))))))
+    ```
+    outputs
+    ```
+    (two 2)
+    ```
