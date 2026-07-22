@@ -210,3 +210,14 @@ TODO
     ```
     (one 1)
     ```
+  * `sum_i8`, `sum_i16`, `sum_i32`, `sum_i64`, `sum_i128`, `sum_f32`, `sum_f64`: sum an arbitrary number of numbers.  Usage is:
+    ```
+    (sum_NUMTYPE ARG1 ... ARGn)
+    ```
+    For instance:
+    (exec 0 (,) (O (pure (three $x) $x (i8_to_string (sum_i8 (i8_one) (i8_one) (i8_one))))))
+    ```
+    outputs
+    ```
+    (three 3)
+    ```
